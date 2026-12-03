@@ -92,7 +92,7 @@ class DigasBaseCommand extends Command
         AccessRepository $accessRepository,
         PersistenceManager $persistenceManager,
         ConfigurationManagerInterface $configurationManager,
-        string $name = null
+        ?string $name = null
     ) {
         $this->userRepository = $userRepository;
         $this->accessRepository = $accessRepository;

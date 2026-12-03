@@ -90,7 +90,7 @@ class AccessController extends AbstractController
      * @param User|null $user
      * @return void
      */
-    public function listAction(User $user = null)
+    public function listAction(?User $user = null)
     {
         $accessGranted = [];
         $accessPending = [];
@@ -188,7 +188,7 @@ class AccessController extends AbstractController
      * @param Access|null $access
      * @return void
      */
-    public function newAction(User $user, Access $access = null)
+    public function newAction(User $user, ?Access $access = null)
     {
         if ($this->isAdminAccessGranted() === false) {
              return;

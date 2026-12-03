@@ -108,10 +108,10 @@ class StatisticRepository extends Repository
         if (!empty($feUserUid)) {
             $filterConditions[] = $queryBuilder->expr()->eq('fe_user', $feUserUid);
         }
-        // @phpstan-ignore-next-line
+
         $rows = $queryBuilder->where(...$filterConditions)
-            ->execute()
-            ->fetchAll();
+            ->executeQuery()
+            ->fetchAllAssociative();
 
         return $this->dataMapQueryResult($rows);
     }
@@ -164,8 +164,8 @@ class StatisticRepository extends Repository
         if (!empty($feUserUid)) {
             $queryBuilder->where($queryBuilder->expr()->eq('fe_user', $feUserUid));
         }
-        // @phpstan-ignore-next-line
-        $rows = $queryBuilder->execute()->fetchAll();
+
+        $rows = $queryBuilder->executeQuery()->fetchAllAssociative();
 
         return $this->dataMapQueryResult($rows);
 

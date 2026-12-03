@@ -146,12 +146,10 @@ class FeUserHook {
      * @return void
      */
     public function loginUser(User $user) {
-        if ($user !== null) {
-            $GLOBALS['TSFE']->fe_user->checkPid = 0;
-            $GLOBALS['TSFE']->fe_user->createUserSession(['uid' => $user->getUid()]);
-            $GLOBALS['TSFE']->fe_user->user = $GLOBALS['TSFE']->fe_user->fetchUserSession();
-            $GLOBALS['TSFE']->fe_user->fetchGroupData();
-            $GLOBALS['TSFE']->fe_user->setAndSaveSessionData('temp_fe_typo_user', TRUE);
-        }
+        $GLOBALS['TSFE']->fe_user->checkPid = 0;
+        $GLOBALS['TSFE']->fe_user->createUserSession(['uid' => $user->getUid()]);
+        $GLOBALS['TSFE']->fe_user->user = $GLOBALS['TSFE']->fe_user->fetchUserSession();
+        $GLOBALS['TSFE']->fe_user->fetchGroupData();
+        $GLOBALS['TSFE']->fe_user->setAndSaveSessionData('temp_fe_typo_user', TRUE);
     }
 }

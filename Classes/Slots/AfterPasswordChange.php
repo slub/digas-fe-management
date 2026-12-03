@@ -119,9 +119,10 @@ class AfterPasswordChange
     /**
      * send mail service from femanager
      * as found in In2code\Femanager\Controller\AbstractController, line 222ff
-     * @param User $user
+     *
+     * @param User|null $user
      */
-    public function sendMail(User $user=null)
+    public function sendMail(?User $user = null)
     {
         if (!empty($this->settings) && !empty($this->config) && $user) {
             $variables = ['user' => $user, 'settings' => $this->settings, 'hash' => HashUtility::createHashForUser($user)];

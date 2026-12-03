@@ -87,7 +87,7 @@ class BasketController extends AbstractController
 
         $kitodoRequestIds = $this->getRequestIdsFromCookie();
 
-        if (!empty($kitodoRequestIds) && is_array($kitodoRequestIds)) {
+        if (!empty($kitodoRequestIds)) {
             $documents = $this->kitodoDocumentRepository->findDocumentsByRecordId($kitodoRequestIds);
 
             // update kitodo cookie if count differs
