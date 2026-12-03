@@ -36,17 +36,19 @@
     ],
     "license": "GPL-3.0-or-later",
     "require": {
-        "typo3/cms-core": "^10.4|^11.5",
-        "in2code/femanager": "^7.5.5",
-        "derhansen/fe_change_pwd": "^3.1",
-        "kitodo/presentation": "^5.0"
+        "php": "8.2 - 8.4",
+        "typo3/cms-core": "^12.4|^13.4",
+        "typo3/cms-extbase": "^12.4|^13.4",
+        "in2code/femanager": "^8.0|^13.0",
+        "derhansen/fe_change_pwd": "^4.0|^5.0",
+        "kitodo/presentation": "^7.1"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.2",
-        "typo3/cms-backend": "^10.4|^11.5",
-        "typo3/cms-fluid": "^10.4|^11.5",
-        "typo3/cms-fluid-styled-content": "^10.4|^11.5",
-        "typo3/cms-frontend": "^10.4|^11.5"
+        "typo3/cms-backend": "^12.4|^13.4",
+        "typo3/cms-fluid": "^12.4|^13.4",
+        "typo3/cms-fluid-styled-content": "^12.4|^13.4",
+        "typo3/cms-frontend": "^12.4|^13.4"
     },
     "autoload": {
         "psr-4": {
@@ -62,6 +64,15 @@
         "allow-plugins": {
             "typo3/class-alias-loader": true,
             "typo3/cms-composer-installers": true
+        },
+        "audit": {
+            "block-insecure": false
         }
-    }
+    },
+    "repositories": [
+        {
+            "type": "git",
+            "url": "https://github.com/kitodo/php-iiif-prezi-reader.git"
+        }
+    ]
 }
