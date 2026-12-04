@@ -29,7 +29,6 @@ use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\UserRepository;
 use TYPO3\CMS\Core\Exception;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Object\ObjectManager;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
@@ -40,19 +39,19 @@ use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 class FeUserHook {
 
     /**
-     * @var User $user
+     * @var ?User $user
      */
-    protected $user = null;
+    protected ?User $user;
 
     /**
      * @var UserRepository $userRepository
      */
-    protected $userRepository = null;
+    protected UserRepository $userRepository;
 
     /**
      * @var PersistenceManager $persistenceManager
      */
-    protected $persistenceManager = null;
+    protected PersistenceManager $persistenceManager;
 
     /**
      * initialize UserRepository
@@ -61,9 +60,8 @@ class FeUserHook {
      */
     public function initUserRepository()
     {
-        $objectManager = GeneralUtility::makeInstance(ObjectManager::class);
-        $this->userRepository = $objectManager->get(UserRepository::class);
-        $this->persistenceManager = $objectManager->get(PersistenceManager::class);
+        $this->userRepository = GeneralUtility::makeInstance(UserRepository::class);
+        $this->persistenceManager = GeneralUtility::makeInstance(PersistenceManager::class);
         $this->user = $this->userRepository->findByUid($GLOBALS['TSFE']->fe_user->user['uid']);
     }
 
@@ -117,9 +115,10 @@ class FeUserHook {
     /**
      * unset inactivemessage_tstamp on login
      *
+     * @return void
+     *
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
-     * @return void
      */
     public function unsetInactiveMessageTstamp()
     {
@@ -143,9 +142,11 @@ class FeUserHook {
      * login user by id
      *
      * @param User $user
+     *
      * @return void
      */
-    public function loginUser(User $user) {
+    public function loginUser(User $user): void
+    {
         $GLOBALS['TSFE']->fe_user->checkPid = 0;
         $GLOBALS['TSFE']->fe_user->createUserSession(['uid' => $user->getUid()]);
         $GLOBALS['TSFE']->fe_user->user = $GLOBALS['TSFE']->fe_user->fetchUserSession();
