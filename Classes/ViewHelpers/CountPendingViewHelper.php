@@ -25,15 +25,8 @@ namespace Slub\DigasFeManagement\ViewHelpers;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Slub\DigasFeManagement\Domain\Model\User;
-use Slub\DigasFeManagement\Domain\Repository\UserRepository;
-use Slub\DigasFeManagement\Domain\Model\Access;
 use Slub\DigasFeManagement\Domain\Repository\AccessRepository;
-use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
-use TYPO3\CMS\Extbase\Object\ObjectManager;
-use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
-use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
@@ -60,32 +53,39 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 class CountPendingViewHelper extends AbstractViewHelper
 {
     /**
-     * Initialize arguments
+     * Initialize arguments.
+     * @see AbstractViewHelper::initializeArguments()
+     *
+     * @access public
+     *
+     * @return void
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
+        parent::initializeArguments();
         $this->registerArgument('feuser', 'int', 'FE User UID', true);
     }
 
     /**
-     * @param array $arguments
-     * @param \Closure $renderChildrenClosure
-     * @param RenderingContextInterface $renderingContext
+     * Render results.
+     * @see AbstractViewHelper::render()
+     *
+     * @access public
+     *
      * @return int|bool number of pending documents
-     * @throws \TYPO3\CMS\Core\Context\Exception\AspectNotFoundException
+     *
+     * @throws AspectNotFoundException
      */
-    public static function renderStatic(array $arguments, \Closure $renderChildrenClosure, RenderingContextInterface $renderingContext)
+    public function render(): bool|int
     {
         // return false if no fe_user is given
-        if (!isset($arguments['feuser'])) {
+        if (!isset($this->arguments['feuser'])) {
             return false;
         }
 
-        $accessRepository = GeneralUtility::makeInstance(ObjectManager::class)->get(AccessRepository::class);
+        $accessRepository = GeneralUtility::makeInstance(AccessRepository::class);
 
         // get all
-        $countPending = $accessRepository->countByFeUserAndOpen($arguments['feuser']);
-
-        return $countPending;
+        return $accessRepository->countByFeUserAndOpen($this->arguments['feuser']);
     }
 }

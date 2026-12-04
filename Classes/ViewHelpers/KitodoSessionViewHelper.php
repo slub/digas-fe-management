@@ -28,6 +28,7 @@ namespace Slub\DigasFeManagement\ViewHelpers;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractConditionViewHelper;
 
 /**
@@ -54,10 +55,16 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractConditionViewHelper;
 class KitodoSessionViewHelper extends AbstractConditionViewHelper
 {
     /**
-     * Initialize arguments
+     * Initialize arguments.
+     * @see AbstractViewHelper::initializeArguments()
+     *
+     * @access public
+     *
+     * @return void
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
+        parent::initializeArguments();
         $this->registerArgument('cookieName', 'string', 'Kitodo cookie to check if private user has seen the dialog', false, 'fe_kitodo_dialog');
     }
 
@@ -65,7 +72,9 @@ class KitodoSessionViewHelper extends AbstractConditionViewHelper
      * This method decides if the condition is TRUE or FALSE. It can be overridden in extending viewhelpers to adjust functionality.
      *
      * @param array $arguments ViewHelper arguments to evaluate the condition for this ViewHelper, allows for flexiblity in overriding this method.
+     *
      * @return bool
+     *
      * @throws AspectNotFoundException
      */
     protected static function evaluateCondition($arguments = null)
@@ -78,6 +87,11 @@ class KitodoSessionViewHelper extends AbstractConditionViewHelper
         }
 
         //cookie is set
-        return $GLOBALS["TSFE"]->fe_user->getKey("ses", $arguments['cookieName']);
+        return (bool)$GLOBALS["TSFE"]->fe_user->getKey("ses", $arguments['cookieName']);
+    }
+
+    public static function verdict(array $arguments, RenderingContextInterface $renderingContext): bool
+    {
+        return static::evaluateCondition($arguments);
     }
 }

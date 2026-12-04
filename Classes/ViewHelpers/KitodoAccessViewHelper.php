@@ -28,9 +28,10 @@ namespace Slub\DigasFeManagement\ViewHelpers;
 use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\UserRepository;
 use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Extbase\Configuration\ConfigurationManager;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
-use TYPO3\CMS\Extbase\Object\ObjectManager;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -59,24 +60,33 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 class KitodoAccessViewHelper extends AbstractViewHelper
 {
     /**
-     * Initialize arguments
+     * Initialize arguments.
+     * @see AbstractViewHelper::initializeArguments()
+     *
+     * @access public
+     *
+     * @return void
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
+        parent::initializeArguments();
         $this->registerArgument('id', 'int', 'Kitodo presentation id', true);
     }
 
     /**
-     * @param array $arguments
-     * @param \Closure $renderChildrenClosure
-     * @param RenderingContextInterface $renderingContext
+     * Render results.
+     * @see AbstractViewHelper::render()
+     *
+     * @access public
+     *
      * @return bool access granted / denied
-     * @throws \TYPO3\CMS\Core\Context\Exception\AspectNotFoundException
+     *
+     * @throws AspectNotFoundException
      */
-    public static function renderStatic(array $arguments, \Closure $renderChildrenClosure, RenderingContextInterface $renderingContext)
+    public function render(): bool
     {
         // return false if no id is given
-        if (!isset($arguments['id'])) {
+        if (!isset($this->arguments['id'])) {
             return false;
         }
 
@@ -92,10 +102,10 @@ class KitodoAccessViewHelper extends AbstractViewHelper
         }
 
         // fetch document by uid
-        $kitodoDocument = KitodoAccessViewHelper::getDlfDocument(intval($arguments['id']));
+        $kitodoDocument = $this->getDlfDocument(intval($this->arguments['id']));
 
         // check if document could be fetched
-        if ($kitodoDocument == false) {
+        if (!$kitodoDocument) {
             return false;
         }
 
@@ -109,13 +119,13 @@ class KitodoAccessViewHelper extends AbstractViewHelper
         // check decided access for current fe-user
         if (GeneralUtility::makeInstance(Context::class)->getPropertyFromAspect('frontend.user','isLoggedIn')) {
             //invoke user repository
-            $userRepository = GeneralUtility::makeInstance(ObjectManager::class)->get(UserRepository::class);
+            $userRepository = GeneralUtility::makeInstance(UserRepository::class);
             /**
              * @var User $currentUser
              */
             $currentUser = $userRepository->findByUid($GLOBALS['TSFE']->fe_user->user['uid']);
             //get accessible documents of current fe_user
-            $accessIds = KitodoAccessViewHelper::getKitodoDocumentAccessIdsAsArray($currentUser->getKitodoDocumentAccess());
+            $accessIds = $this->getKitodoDocumentAccessIdsAsArray($currentUser->getKitodoDocumentAccess());
 
             // @phpstan-ignore-next-line
             return in_array($kitodoDocument['record_id'], $accessIds);
@@ -128,9 +138,9 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      *
      * @return array
      */
-    protected static function getSettings() {
-        $objectManager = GeneralUtility::makeInstance(ObjectManager::class);
-        $configurationManager = $objectManager->get('TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface');
+    protected function getSettings(): array
+    {
+        $configurationManager = GeneralUtility::makeInstance(ConfigurationManager::class);
         $typoScriptConfiguration = $configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FULL_TYPOSCRIPT);
         return $typoScriptConfiguration['plugin.']['tx_digasfemanagement.']['settings.'];
     }
@@ -141,15 +151,16 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      * return accessible document ids as array
      *
      * @param ObjectStorage $kitodoDocumentAccess
+     *
      * @return array
      */
-    protected static function getKitodoDocumentAccessIdsAsArray(ObjectStorage $kitodoDocumentAccess) : array
+    protected function getKitodoDocumentAccessIdsAsArray(ObjectStorage $kitodoDocumentAccess) : array
     {
         $accessIds = [];
 
         if (!empty($kitodoDocumentAccess->toArray())) {
             foreach ($kitodoDocumentAccess as $document) {
-                array_push($accessIds, trim($document->getRecordId()));
+                $accessIds[] = trim($document->getRecordId());
             }
         }
 
@@ -160,9 +171,11 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      * fetch dlf document by uid
      *
      * @param int $uid
-     * @return KitodoDocument
+     *
+     * @return KitodoDocument|false
      */
-    protected static function getDlfDocument(int $uid) {
+    protected function getDlfDocument(int $uid) : KitodoDocument|false
+    {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_dlf_documents');
 
@@ -172,6 +185,6 @@ class KitodoAccessViewHelper extends AbstractViewHelper
             ->where(
                 $queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid))
             )
-            ->execute()->fetch();
+            ->executeQuery()->fetchAssociative();
     }
 }
