@@ -1,26 +1,31 @@
 name: PHPStan
 
 on:
-  push:
-    branches: [ "master" ]
-  pull_request:
-    branches: [ "master" ]
+    push
 
 jobs:
   phpstan:
+    name: Static Code Analysis
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variants: [ { typo3: 12.4, php: 8.2 }, { typo3: 13.4, php: 8.4 } ]
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Fix git ownership
+        run: git config --global --add safe.directory /app
 
       - name: Install dependencies
         uses: php-actions/composer@v6
         with:
           command: update
-          args: --no-security-blocking
-          php_version: "7.4"
+          php_version: ${{ matrix.variants.php }}
+          args: --ignore-platform-reqs --no-audit --with=typo3/cms-core:^${{ matrix.variants.typo3 }}
 
       - name: PHPStan Static Analysis
         uses: php-actions/phpstan@v3
         with:
-          configuration: ./.github/phpstan.neon
+          configuration: ./.github/phpstan_${{ matrix.variants.typo3 }}.neon
+          path: ''
