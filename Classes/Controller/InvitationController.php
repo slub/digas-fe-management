@@ -25,9 +25,17 @@ namespace Slub\DigasFeManagement\Controller;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
+use In2code\Femanager\Domain\Validator\CaptchaValidator;
+use In2code\Femanager\Domain\Validator\PasswordValidator;
+use In2code\Femanager\Domain\Validator\ServersideValidator;
+use In2code\Femanager\Utility\ConfigurationUtility;
+use In2code\Femanager\Utility\FrontendUtility;
 use In2code\Femanager\Utility\LocalizationUtility;
 use Slub\DigasFeManagement\Domain\Model\User;
-use TYPO3\CMS\Core\Messaging\AbstractMessage;
+use Slub\DigasFeManagement\Xclass\Extbase\Mvc\Controller\Argument;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use TYPO3\CMS\Extbase\Annotation\Validate;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Class InvitationController
@@ -37,11 +45,11 @@ class InvitationController extends \In2code\Femanager\Controller\InvitationContr
     /**
      * @return void
      */
-    public function initializeCreateAction()
+    public function initializeCreateAction(): void
     {
         if ($this->arguments->hasArgument('user')) {
             // Workaround to avoid php7 warnings of wrong type hint.
-            /** @var \Slub\DigasFeManagement\Xclass\Extbase\Mvc\Controller\Argument $user */
+            /** @var Argument $user */
             $user = $this->arguments['user'];
             $user->setDataType(User::class);
         }
@@ -51,14 +59,13 @@ class InvitationController extends \In2code\Femanager\Controller\InvitationContr
      * action create
      *
      * @param User|\In2code\Femanager\Domain\Model\User $user
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\ServersideValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\PasswordValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\CaptchaValidator", param="user")
-     * @return void
      */
-    public function createAction(\In2code\Femanager\Domain\Model\User $user)
+    #[Validate(['validator' => ServersideValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => PasswordValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => CaptchaValidator::class, 'param' => 'captcha'])]
+    public function createAction(\In2code\Femanager\Domain\Model\User $user, ?string $captcha = null): ResponseInterface
     {
-        parent::createAction($user);
+        return parent::createAction($user, $captcha);
     }
 
     /**
@@ -66,33 +73,35 @@ class InvitationController extends \In2code\Femanager\Controller\InvitationContr
      * sanitizer drops for new records.
      *
      * @param \In2code\Femanager\Domain\Model\User $user
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    public function createAllConfirmed(\In2code\Femanager\Domain\Model\User $user)
+    public function createAllConfirmed(\In2code\Femanager\Domain\Model\User $user): ResponseInterface
     {
-        $user = \In2code\Femanager\Utility\FrontendUtility::forceValues(
+        $user = FrontendUtility::forceValues(
             $user,
-            \In2code\Femanager\Utility\ConfigurationUtility::getValue(
+            ConfigurationUtility::getValue(
                 'invitation./forceValues./beforeAnyConfirmation.',
                 $this->config
             )
         );
-        parent::createAllConfirmed($user);
+        return parent::createAllConfirmed($user);
     }
 
     /**
      * Set the data type to the digas subclass, otherwise the parent's preloaded
      * user is not found and the still disabled record cannot be resolved.
+     *
+     * @return void
      */
     public function initializeUpdateAction(): void
     {
         if ($this->arguments->hasArgument('user')) {
             // Workaround to avoid php7 warnings of wrong type hint.
-            /** @var \Slub\DigasFeManagement\Xclass\Extbase\Mvc\Controller\Argument $user */
+            /** @var Argument $user */
             $user = $this->arguments['user'];
             $user->setDataType(User::class);
         }
-        parent::initializeUpdateAction();
     }
 
     /**
@@ -102,28 +111,32 @@ class InvitationController extends \In2code\Femanager\Controller\InvitationContr
      *
      * @param \In2code\Femanager\Domain\Model\User $user
      * @param string $hash
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\ServersideValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\PasswordValidator", param="user")
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    public function updateAction(\In2code\Femanager\Domain\Model\User $user, $hash = null)
+    #[Validate(['validator' => ServersideValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => PasswordValidator::class, 'param' => 'user'])]
+    public function updateAction(\In2code\Femanager\Domain\Model\User $user, string $hash = ''): ResponseInterface
     {
         // A missing hash would reach validHash(string $hash) as null and raise a TypeError.
-        if (!is_string($hash) || $hash === '') {
-            $this->redirect('status');
+        if (empty($hash)) {
+            return $this->redirect('status');
         }
         // femanager checks this only in editAction. Without it, the never-expiring link
         // would overwrite the password of an already active account and log it in.
-        if (!$user->getDisable()) {
-            $this->addFlashMessage(LocalizationUtility::translate('userAlreadyConfirmed'), '', AbstractMessage::ERROR);
-            $this->redirect('status');
+        if (!$user->isDisable()) {
+            $this->addFlashMessage(
+                LocalizationUtility::translate('userAlreadyConfirmed'),
+                '',
+                ContextualFeedbackSeverity::ERROR
+            );
+            return $this->redirect('status');
         }
-        // @phpstan-ignore-next-line
         $user->setTxFemanagerConfirmedbyuser(true);
         // @phpstan-ignore-next-line
         $user->setMustChangePassword(false);
         // @phpstan-ignore-next-line
         $user->setPwChangedOnConfirmation(true);
-        parent::updateAction($user, $hash);
+        return parent::updateAction($user, $hash);
     }
 }

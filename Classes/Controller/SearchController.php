@@ -26,8 +26,10 @@ namespace Slub\DigasFeManagement\Controller;
  ***************************************************************/
 
 use In2code\Femanager\Controller\AbstractController;
+use Psr\Http\Message\ResponseInterface;
 use Slub\DigasFeManagement\Domain\Model\Search;
 use Slub\DigasFeManagement\Domain\Repository\SearchRepository;
+use Slub\DigasFeManagement\Utility\RequestUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
@@ -58,9 +60,9 @@ class SearchController extends AbstractController
     /**
      * action list
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function listAction()
+    public function listAction(): ResponseInterface
     {
         $userUid = $this->user->getUid();
 
@@ -70,37 +72,40 @@ class SearchController extends AbstractController
             'token' => GeneralUtility::hmac((string)$userUid, (string) $this->user->getCrdate()->getTimestamp()),
             'user' => $userUid
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
      * action save
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function saveAction()
+    public function saveAction(): ResponseInterface
     {
-
+        return $this->htmlResponse();
     }
 
     /**
      * action create
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function createAction()
+    public function createAction(): ResponseInterface
     {
         if ($this->user !==NULL && $this->user->getUid()) {
 
-            $searchParams = GeneralUtility::_GP('tx_dlf_search');
+            $searchParams = RequestUtility::getParameter('tx_dlf_search');
 
-            if (is_array($searchParams) && array_key_exists('query',$searchParams['searchParameter']) && array_key_exists('fulltext',$searchParams['searchParameter'])) {
+            $searchParameters = is_array($searchParams) ? ($searchParams['searchParameter'] ?? null) : null;
+            if (is_array($searchParameters) && array_key_exists('query', $searchParameters) && array_key_exists('fulltext', $searchParameters)) {
                 $arguments = $this->request->getArguments();
 
                 $searchRequest = new Search();
                 $title = $arguments['title'] ? $arguments['title'] : LocalizationUtility::translate('search', 'DigasFeManagement').': '.strftime('%d.%m.%y - %H:%M');
 
                 $searchRequest->setTitle($title);
-                $searchRequest->setSearchParams($searchParams['searchParameter']);
+                $searchRequest->setSearchParams($searchParameters);
                 $searchRequest->setFeUser($this->user->getUid());
 
                 $this->searchRepository->add($searchRequest);
@@ -110,15 +115,15 @@ class SearchController extends AbstractController
                     'DigasFeManagement'
                 );
 
-                if (GeneralUtility::_GET('type') > 0) {
-                    return;
+                if (RequestUtility::getQueryParameter('type') > 0) {
+                    return $this->responseFactory->createResponse();
                 }
 
                 $this->addFlashMessage($statusMessage);
             }
         }
 
-        $this->redirect('save');
+        return $this->redirect('save');
     }
 
 
@@ -126,9 +131,10 @@ class SearchController extends AbstractController
      * action delete
      *
      * @param Search $search
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    public function deleteAction(Search $search)
+    public function deleteAction(Search $search): ResponseInterface
     {
         if ($this->user !==NULL && $this->user->getUid() && $search->getFeUser() === $this->user->getUid()) {
             $this->searchRepository->remove($search);
@@ -139,6 +145,6 @@ class SearchController extends AbstractController
                 )
             );
         }
-        $this->redirect('list');
+        return $this->redirect('list');
     }
 }

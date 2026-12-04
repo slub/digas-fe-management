@@ -28,9 +28,12 @@ namespace Slub\DigasFeManagement\Controller;
 use In2code\Femanager\Controller\AbstractController;
 use In2code\Femanager\Utility\LocalizationUtility;
 use Slub\DigasFeManagement\Domain\Model\Statistic;
+use Slub\DigasFeManagement\Domain\Repository\StatisticRepository;
+use Slub\DigasFeManagement\Utility\RequestUtility;
 use Slub\DigasFeManagement\Domain\Validator\StatisticTstampValidator;
 use Slub\SlubWebDigas\Domain\Repository\KitodoDocumentRepository;
-use TYPO3\CMS\Core\Messaging\AbstractMessage;
+use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Mvc\Exception\NoSuchArgumentException;
@@ -50,14 +53,14 @@ class StatisticController extends AbstractController
     protected $document;
 
     /**
-     * @var \Slub\DigasFeManagement\Domain\Repository\StatisticRepository
+     * @var StatisticRepository
      */
-    protected $statisticRepository;
+    protected StatisticRepository $statisticRepository;
 
     /**
-     * @param \Slub\DigasFeManagement\Domain\Repository\StatisticRepository $statisticRepository
+     * @param StatisticRepository $statisticRepository
      */
-    public function injectStatisticRepository(\Slub\DigasFeManagement\Domain\Repository\StatisticRepository $statisticRepository)
+    public function injectStatisticRepository(StatisticRepository $statisticRepository)
     {
         $this->statisticRepository = $statisticRepository;
     }
@@ -67,7 +70,7 @@ class StatisticController extends AbstractController
      *
      * @var KitodoDocumentRepository
      */
-    protected $kitodoDocumentRepository = null;
+    protected KitodoDocumentRepository $kitodoDocumentRepository;
 
     /**
      * @param KitodoDocumentRepository $kitodoDocumentRepository
@@ -86,14 +89,15 @@ class StatisticController extends AbstractController
      *
      * It is not that simple (or I found no better way) to set the storagePid manually. This is one possible way.
      *
+     * @return void
      */
-    protected function setKitodoStoragePid()
+    protected function setKitodoStoragePid(): void
     {
         $typoscriptConfiguration = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FULL_TYPOSCRIPT);
 
         if (!empty($typoscriptConfiguration['plugin.']['tx_dlf.']['persistence.']['storagePid'])) {
             /** @var Typo3QuerySettings $defaultQuerySettings */
-            $defaultQuerySettings = $this->objectManager->get(Typo3QuerySettings::class);
+            $defaultQuerySettings = GeneralUtility::makeInstance(Typo3QuerySettings::class);
 
             // overwrite (probably empty) storagePid
             $defaultQuerySettings->setStoragePageIds([$typoscriptConfiguration['plugin.']['tx_dlf.']['persistence.']['storagePid']]);
@@ -103,15 +107,18 @@ class StatisticController extends AbstractController
 
     /**
      * Download link action - adds statistic entry for dlf_document download
+     *
      * @param string $id
      * @param string $countType
+     *
+     * @return ResponseInterface
      */
-    public function downloadLinkAction(string $id, string $countType)
+    public function downloadLinkAction(string $id, string $countType): ResponseInterface
     {
         // make sure, the user is logged in
         if (empty($this->user->getUid())) {
             $this->view->assign('counted', -1);
-            return;
+            return $this->htmlResponse();
         }
 
         // set the storagePid of kitodoDocumentRepository
@@ -123,7 +130,7 @@ class StatisticController extends AbstractController
 
         if (! $this->document) {
             $this->view->assign('counted', -1);
-            return;
+            return $this->htmlResponse();
         }
 
         // check, if there is a record from the last 24h
@@ -131,7 +138,7 @@ class StatisticController extends AbstractController
 
         $isUpdate = true;
 
-        if ($statisticEntry == null) {
+        if ($statisticEntry === null) {
             $isUpdate = false;
             // second we count the new download
             $statisticEntry = new Statistic();
@@ -160,19 +167,21 @@ class StatisticController extends AbstractController
             $this->view->assign('counted', 2);
         }
 
-        return;
+        return $this->htmlResponse();
     }
 
     /**
      * User statistic action
      *
+     * @return ResponseInterface
+     *
      * @throws NoSuchArgumentException
      */
-    public function viewAction()
+    public function viewAction(): ResponseInterface
     {
         if (!$this->user) {
             // if no logged-in user is present, the plugin will fail --> abort
-            return false;
+            return $this->htmlResponse();
         }
 
         $statistic = $this->getStatistic($this->user->getUid());
@@ -183,21 +192,26 @@ class StatisticController extends AbstractController
             'dateFrom' => $statistic['dateFrom'],
             'dateTo' => $statistic['dateTo']
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
      * View single user statistic action
      *
+     * @return ResponseInterface
+     *
      * @throws NoSuchArgumentException
      */
-    public function viewSingleAction()
+    public function viewSingleAction(): ResponseInterface
     {
-        $adminRequest = GeneralUtility::_GP('tx_digasfemanagement_administration');
+        $adminRequest = RequestUtility::getParameter('tx_digasfemanagement_administration');
+        $adminRequest = is_array($adminRequest) ? $adminRequest : [];
 
         if ($adminRequest['user'] > 0 && $adminRequest['action'] === 'show') {
             $userId = $adminRequest['user'];
         } else {
-            return false;
+            return $this->htmlResponse();
         }
 
         $statistic = $this->getStatistic($userId);
@@ -209,14 +223,18 @@ class StatisticController extends AbstractController
             'dateFrom' => $statistic['dateFrom'],
             'dateTo' => $statistic['dateTo']
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
      * Admin statistic action
      *
+     * @return ResponseInterface
+     *
      * @throws NoSuchArgumentException
      */
-    public function administrationAction()
+    public function administrationAction(): ResponseInterface
     {
         $statistic = $this->getStatistic();
 
@@ -226,6 +244,8 @@ class StatisticController extends AbstractController
             'dateFrom' => $statistic['dateFrom'],
             'dateTo' => $statistic['dateTo']
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
@@ -279,7 +299,7 @@ class StatisticController extends AbstractController
                 $this->addFlashMessage(
                     LocalizationUtility::translate('statistic.' . $dateToValidate. '.validationError', 'DigasFeManagement'),
                     '',
-                    AbstractMessage::ERROR
+                    ContextualFeedbackSeverity::ERROR
                 );
             }
         }
@@ -296,7 +316,7 @@ class StatisticController extends AbstractController
      *
      * @throws NoSuchArgumentException
      */
-    private function getStatistic($userId = null): array
+    private function getStatistic(?int $userId = null): array
     {
         $requestMethod = $this->request->getMethod();
         $filterSubmit = $this->request->hasArgument('statistic');
