@@ -25,7 +25,7 @@ namespace Slub\DigasFeManagement\Domain\Validator;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Slub\DigasFeManagement\Utility\RequestUtility;
 
 /**
  * Class ServersideValidator
@@ -35,9 +35,10 @@ class ServersideValidator extends \In2code\Femanager\Domain\Validator\Serverside
     /**
      * @return void
      */
-    protected function setPluginVariables()
+    protected function setPluginVariables(): void
     {
-        $this->pluginVariables = GeneralUtility::_GP('tx_digasfemanagement_administration');
+        $pluginVariables = RequestUtility::getParameter('tx_digasfemanagement_administration');
+        $this->pluginVariables = is_array($pluginVariables) ? $pluginVariables : [];
     }
 
     /**

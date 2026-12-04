@@ -2,6 +2,9 @@
 
 namespace Slub\DigasFeManagement\Domain\Model;
 
+use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -28,112 +31,113 @@ namespace Slub\DigasFeManagement\Domain\Model;
 /**
  * Class Access
  */
-class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
+class Access extends AbstractEntity
 {
     /**
      * dlfDocument
      *
-     * @var \Slub\SlubWebDigas\Domain\Model\KitodoDocument
+     * @var KitodoDocument|null
      */
-    protected $dlfDocument;
+    protected ?KitodoDocument $dlfDocument;
 
     /**
      * recordId
      *
      * @var string
      */
-    protected $recordId;
+    protected string $recordId;
 
     /**
      * feUser
      *
      * @var int
      */
-    protected $feUser;
+    protected int $feUser;
 
     /**
      * hidden
      *
      * @var bool
      */
-    protected $hidden;
+    protected bool $hidden;
 
     /**
      * startTime
      *
      * @var int
      */
-    protected $startTime;
+    protected int $startTime;
 
     /**
      * endTime
      *
      * @var int
      */
-    protected $endTime;
+    protected int $endTime;
 
     /**
      * startTimeString
      *
      * @var string
      */
-    protected $startTimeString;
+    protected string $startTimeString;
 
     /**
      * endTimeString
      *
      * @var string
      */
-    protected $endTimeString;
+    protected string $endTimeString;
 
     /**
      * @var int Timestamp of email notification to user for granted access
      */
-    protected $accessGrantedNotification;
+    protected int $accessGrantedNotification;
 
     /**
      * @var int Timestamp of email notification to user for expiration notice
      */
-    protected $expireNotification;
+    protected int $expireNotification;
 
     /**
      * rejected
      *
      * @var bool
      */
-    protected $rejected;
+    protected bool $rejected;
 
     /**
      * rejectedReason
      *
      * @var string
      */
-    protected $rejectedReason;
-
-    /**
-     * Returns the dlfDocument
-     *
-     * @return \Slub\SlubWebDigas\Domain\Model\KitodoDocument $dlfDocument
-     */
-    public function getDlfDocument()
-    {
-        return $this->dlfDocument;
-    }
+    protected string $rejectedReason;
 
     /**
      * informUser
      *
      * @var bool
      */
-    protected $informUser;
+    protected bool $informUser;
+
+    /**
+     * Returns the dlfDocument
+     *
+     * @return KitodoDocument|null $dlfDocument
+     */
+    public function getDlfDocument(): ?KitodoDocument
+    {
+        return $this->dlfDocument;
+    }
 
     /**
      * Sets the dlfDocument
      *
-     * @param \Slub\SlubWebDigas\Domain\Model\KitodoDocument $dlfDocument
+     * @param KitodoDocument $dlfDocument
+     *
      * @return void
      */
-    public function setDlfDocument(\Slub\SlubWebDigas\Domain\Model\KitodoDocument $dlfDocument)
+    public function setDlfDocument(KitodoDocument $dlfDocument): void
     {
         $this->dlfDocument = $dlfDocument;
     }
@@ -143,7 +147,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return string $recordId
      */
-    public function getRecordId()
+    public function getRecordId(): string
     {
         return $this->recordId;
     }
@@ -152,9 +156,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the recordId
      *
      * @param string $recordId
+     *
      * @return void
      */
-    public function setRecordId($recordId)
+    public function setRecordId(string $recordId): void
     {
         $this->recordId = $recordId;
     }
@@ -164,7 +169,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $feUser
      */
-    public function getFeUser()
+    public function getFeUser(): int
     {
         return $this->feUser;
     }
@@ -173,9 +178,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the feUser
      *
      * @param int $feUser
+     *
      * @return void
      */
-    public function setFeUser($feUser)
+    public function setFeUser(int $feUser): void
     {
         $this->feUser = $feUser;
     }
@@ -185,7 +191,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return bool $hidden
      */
-    public function getHidden()
+    public function getHidden(): bool
     {
         return $this->hidden;
     }
@@ -194,9 +200,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets hidden
      *
      * @param bool $hidden
+     *
      * @return void
      */
-    public function setHidden($hidden)
+    public function setHidden(bool $hidden): void
     {
         $this->hidden = $hidden;
     }
@@ -206,7 +213,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $startTime
      */
-    public function getStartTime()
+    public function getStartTime(): int
     {
         return $this->startTime;
     }
@@ -215,9 +222,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the start time
      *
      * @param int $startTime
+     *
      * @return void
      */
-    public function setStartTime(int $startTime)
+    public function setStartTime(int $startTime): void
     {
         $this->startTime = $startTime;
     }
@@ -227,7 +235,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $endTime
      */
-    public function getEndTime()
+    public function getEndTime(): int
     {
         return $this->endTime;
     }
@@ -236,9 +244,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the end time
      *
      * @param int $endTime
+     *
      * @return void
      */
-    public function setEndTime(int $endTime)
+    public function setEndTime(int $endTime): void
     {
         $this->endTime = $endTime;
     }
@@ -248,7 +257,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return string $startTimeString
      */
-    public function getStartTimeString()
+    public function getStartTimeString(): string
     {
         return $this->startTimeString;
     }
@@ -257,9 +266,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the start time as string
      *
      * @param string $startTimeString
+     *
      * @return void
      */
-    public function setStartTimeString(string $startTimeString)
+    public function setStartTimeString(string $startTimeString): void
     {
         $this->startTime = strtotime($startTimeString);
         $this->startTimeString = $startTimeString;
@@ -270,7 +280,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return string $endTimeString
      */
-    public function getEndTimeString()
+    public function getEndTimeString(): string
     {
         return $this->endTimeString;
     }
@@ -279,9 +289,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the end time as string
      *
      * @param string $endTimeString
+     *
      * @return void
      */
-    public function setEndTimeString(string $endTimeString)
+    public function setEndTimeString(string $endTimeString): void
     {
         $this->endTime = strtotime($endTimeString);
         $this->endTimeString = $endTimeString;
@@ -292,7 +303,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $access_granted_notification
      */
-    public function getAccessGrantedNotification()
+    public function getAccessGrantedNotification(): int
     {
         return $this->accessGrantedNotification;
     }
@@ -301,9 +312,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the accessGrantedNotification
      *
      * @param int $accessGrantedNotification
+     *
      * @return void
      */
-    public function setAccessGrantedNotification($accessGrantedNotification)
+    public function setAccessGrantedNotification(int $accessGrantedNotification): void
     {
         $this->accessGrantedNotification = $accessGrantedNotification;
     }
@@ -313,7 +325,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $access_granted_notification
      */
-    public function getExpireNotification()
+    public function getExpireNotification(): int
     {
         return $this->expireNotification;
     }
@@ -322,9 +334,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the expireNotification
      *
      * @param int $expireNotification
+     *
      * @return void
      */
-    public function setExpireNotification($expireNotification)
+    public function setExpireNotification(int $expireNotification): void
     {
         $this->expireNotification = $expireNotification;
     }
@@ -334,7 +347,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return bool $rejected
      */
-    public function getRejected()
+    public function getRejected(): bool
     {
         return $this->rejected;
     }
@@ -343,9 +356,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the rejected
      *
      * @param bool $rejected
+     *
      * @return void
      */
-    public function setRejected($rejected)
+    public function setRejected(bool $rejected): void
     {
         $this->rejected = $rejected;
     }
@@ -355,7 +369,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return string $rejectedReason
      */
-    public function getRejectedReason()
+    public function getRejectedReason(): string
     {
         return $this->rejectedReason;
     }
@@ -364,9 +378,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the rejectedReason
      *
      * @param string $rejectedReason
+     *
      * @return void
      */
-    public function setRejectedReason($rejectedReason)
+    public function setRejectedReason(string $rejectedReason): void
     {
         $this->rejectedReason = $rejectedReason;
     }
@@ -376,7 +391,7 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return bool $informUser
      */
-    public function getInformUser()
+    public function getInformUser(): bool
     {
         return $this->informUser;
     }
@@ -385,9 +400,10 @@ class Access extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the informUser
      *
      * @param bool $informUser
+     *
      * @return void
      */
-    public function setInformUser($informUser)
+    public function setInformUser(bool $informUser): void
     {
         $this->informUser = $informUser;
     }

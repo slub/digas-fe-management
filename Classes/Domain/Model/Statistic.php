@@ -25,6 +25,7 @@ namespace Slub\DigasFeManagement\Domain\Model;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
+use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
@@ -41,43 +42,44 @@ class Statistic extends AbstractEntity
     /**
      * document
      *
-     * @var \Slub\SlubWebDigas\Domain\Model\KitodoDocument
+     * @var KitodoDocument
      */
-    protected $document;
+    protected KitodoDocument $document;
 
     /**
-     * @var \Slub\DigasFeManagement\Domain\Model\User
+     * @var User
      */
-    protected $feUser;
-
-    /**
-     * @var int
-     */
-    protected $downloadPages;
+    protected User $feUser;
 
     /**
      * @var int
      */
-    protected $downloadWork;
+    protected int $downloadPages;
 
     /**
      * @var int
      */
-    protected $workViews;
+    protected int $downloadWork;
+
+    /**
+     * @var int
+     */
+    protected int $workViews;
 
     /**
      * @return \DateTime
      */
-    public function getTstamp()
+    public function getTstamp(): \DateTime
     {
         return $this->tstamp;
     }
 
     /**
      * @param \DateTime $tstamp
+     *
      * @return void
      */
-    public function setTstamp($tstamp)
+    public function setTstamp(\DateTime $tstamp): void
     {
         $this->tstamp = $tstamp;
     }
@@ -85,9 +87,9 @@ class Statistic extends AbstractEntity
     /**
      * Returns the document
      *
-     * @return \Slub\SlubWebDigas\Domain\Model\KitodoDocument $document
+     * @return KitodoDocument $document
      */
-    public function getDocument()
+    public function getDocument(): KitodoDocument
     {
         return $this->document;
     }
@@ -95,28 +97,30 @@ class Statistic extends AbstractEntity
     /**
      * Sets the document
      *
-     * @param \Slub\SlubWebDigas\Domain\Model\KitodoDocument $document
+     * @param KitodoDocument $document
+     *
      * @return void
      */
-    public function setDocument($document)
+    public function setDocument(KitodoDocument $document): void
     {
         $this->document = $document;
     }
 
     /**
-     * @return \Slub\DigasFeManagement\Domain\Model\User $feUser
+     * @return User $feUser
      */
-    public function getFeUser()
+    public function getFeUser(): User
     {
         return $this->feUser;
     }
 
     /**
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\User|\In2code\Femanager\Domain\Model\User $feUser
+     * @param User|\In2code\Femanager\Domain\Model\User $feUser
+     *
      * @return void
      */
-    public function setFeUser($feUser)
+    public function setFeUser($feUser): void
     {
         // @phpstan-ignore-next-line
         $this->feUser = $feUser;
@@ -125,16 +129,17 @@ class Statistic extends AbstractEntity
     /**
      * @return int
      */
-    public function getDownloadPages()
+    public function getDownloadPages(): int
     {
         return $this->downloadPages;
     }
 
     /**
      * @param int $downloadPages
+     *
      * @return void
      */
-    public function setDownloadPages($downloadPages)
+    public function setDownloadPages(int $downloadPages): void
     {
         $this->downloadPages = $downloadPages;
     }
@@ -142,7 +147,7 @@ class Statistic extends AbstractEntity
     /**
      * @return void
      */
-    public function incDownloadPages()
+    public function incDownloadPages(): void
     {
         $this->downloadPages++;
     }
@@ -150,16 +155,17 @@ class Statistic extends AbstractEntity
     /**
      * @return int
      */
-    public function getDownloadWork()
+    public function getDownloadWork(): int
     {
         return $this->downloadWork;
     }
 
     /**
      * @param int $downloadWork
+     *
      * @return void
      */
-    public function setDownloadWork($downloadWork)
+    public function setDownloadWork(int $downloadWork): void
     {
         $this->downloadWork = $downloadWork;
     }
@@ -167,16 +173,17 @@ class Statistic extends AbstractEntity
     /**
      * @return int
      */
-    public function getWorkViews()
+    public function getWorkViews(): int
     {
         return $this->workViews;
     }
 
     /**
      * @param int $workViews
+     *
      * @return void
      */
-    public function setWorkViews($workViews)
+    public function setWorkViews(int $workViews): void
     {
         $this->workViews = $workViews;
     }

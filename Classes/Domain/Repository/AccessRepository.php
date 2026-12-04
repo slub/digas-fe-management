@@ -25,9 +25,8 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Doctrine\DBAL\DBALException;
 use Doctrine\DBAL\Driver\Exception;
-use PDO;
+use Doctrine\DBAL\ParameterType;
 use Slub\DigasFeManagement\Domain\Model\Access;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -38,6 +37,8 @@ use TYPO3\CMS\Extbase\Persistence\Repository;
 
 /**
  * DiGA.Sax Frontend User repository
+ *
+ * @extends Repository<Access>
  */
 class AccessRepository extends Repository
 {
@@ -74,9 +75,9 @@ class AccessRepository extends Repository
         $query->getQuerySettings()->setIgnoreEnableFields(true);
 
         return $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->equals('fe_user', $feUserId),
-            ]))
+            ))
             ->execute()
             ->toArray();
     }
@@ -93,14 +94,13 @@ class AccessRepository extends Repository
         $query = $this->createQuery();
         $query->getQuerySettings()->setIgnoreEnableFields(true);
 
-        $constraints = [];
-        $constraints[] = $query->equals('fe_user', $feUserId);
-        $constraints[] = $query->equals('hidden', true);
-        $constraints[] = $query->equals('rejected', 0);
-
-        if (count($constraints)) {
-            $query->matching($query->logicalAnd($constraints));
-        }
+        $query->matching(
+            $query->logicalAnd(
+                $query->equals('fe_user', $feUserId),
+                $query->equals('hidden', true),
+                $query->equals('rejected', 0)
+            )
+        );
 
         return $query->count();
     }
@@ -112,9 +112,6 @@ class AccessRepository extends Repository
      * @param int $feUserId
      *
      * @return Access[]
-     *
-     * @throws DBALException
-     * @throws Exception|\TYPO3\CMS\Extbase\Object\Exception
      */
     public function findAccessGrantedEntriesByUser(int $feUserId): array
     {
@@ -127,30 +124,30 @@ class AccessRepository extends Repository
 
         $rows = $queryBuilder->select('*')
             ->where(
-                $queryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.inform_user', $queryBuilder->createNamedParameter(1, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.hidden', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.rejected', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->lte($this->tableName . '.start_time', $queryBuilder->createNamedParameter($currentTimestamp, PDO::PARAM_INT)),
-                $queryBuilder->expr()->gt($this->tableName . '.end_time', $queryBuilder->createNamedParameter($currentTimestamp, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.fe_user', $queryBuilder->createNamedParameter($feUserId, PDO::PARAM_INT))
+                $queryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.inform_user', $queryBuilder->createNamedParameter(1, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.hidden', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.rejected', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->lte($this->tableName . '.start_time', $queryBuilder->createNamedParameter($currentTimestamp, ParameterType::INTEGER)),
+                $queryBuilder->expr()->gt($this->tableName . '.end_time', $queryBuilder->createNamedParameter($currentTimestamp, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.fe_user', $queryBuilder->createNamedParameter($feUserId, ParameterType::INTEGER))
             )
             ->from($this->tableName)
             ->orderBy($this->tableName . '.rejected','ASC')
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $rejectedQueryBuilder->getRestrictions()->removeByType(HiddenRestriction::class);
 
         $rejectedRows = $rejectedQueryBuilder->select('*')
             ->where(
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $rejectedQueryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.inform_user', $rejectedQueryBuilder->createNamedParameter(1, PDO::PARAM_INT)),
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.rejected', $rejectedQueryBuilder->createNamedParameter(1, PDO::PARAM_INT)),
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.fe_user', $rejectedQueryBuilder->createNamedParameter($feUserId, PDO::PARAM_INT))
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $rejectedQueryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.inform_user', $rejectedQueryBuilder->createNamedParameter(1, ParameterType::INTEGER)),
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.rejected', $rejectedQueryBuilder->createNamedParameter(1, ParameterType::INTEGER)),
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.fe_user', $rejectedQueryBuilder->createNamedParameter($feUserId, ParameterType::INTEGER))
             )
             ->from($this->tableName)
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $rows = array_merge($rows, $rejectedRows);
@@ -164,9 +161,6 @@ class AccessRepository extends Repository
      * Get uids of fe_users with granted access
      *
      * @return Access[]
-     *
-     * @throws DBALException
-     * @throws Exception|\TYPO3\CMS\Extbase\Object\Exception
      */
     public function findAccessGrantedUsers(): array
     {
@@ -179,29 +173,29 @@ class AccessRepository extends Repository
 
         $rows = $queryBuilder->select('*')
             ->where(
-                $queryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.inform_user', $queryBuilder->createNamedParameter(1, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.hidden', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->eq($this->tableName . '.rejected', $queryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $queryBuilder->expr()->lte($this->tableName . '.start_time', $queryBuilder->createNamedParameter($currentTimestamp, PDO::PARAM_INT)),
-                $queryBuilder->expr()->gt($this->tableName . '.end_time', $queryBuilder->createNamedParameter($currentTimestamp, PDO::PARAM_INT))
+                $queryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.inform_user', $queryBuilder->createNamedParameter(1, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.hidden', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq($this->tableName . '.rejected', $queryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $queryBuilder->expr()->lte($this->tableName . '.start_time', $queryBuilder->createNamedParameter($currentTimestamp, ParameterType::INTEGER)),
+                $queryBuilder->expr()->gt($this->tableName . '.end_time', $queryBuilder->createNamedParameter($currentTimestamp, ParameterType::INTEGER))
             )
             ->from($this->tableName)
             ->groupBy($this->tableName . '.fe_user')
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $rejectedQueryBuilder->getRestrictions()->removeByType(HiddenRestriction::class);
 
         $rejectedRows = $rejectedQueryBuilder->select('*')
             ->where(
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $rejectedQueryBuilder->createNamedParameter(0, PDO::PARAM_INT)),
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.inform_user', $rejectedQueryBuilder->createNamedParameter(1, PDO::PARAM_INT)),
-                $rejectedQueryBuilder->expr()->eq($this->tableName . '.rejected', $rejectedQueryBuilder->createNamedParameter(1, PDO::PARAM_INT))
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.access_granted_notification', $rejectedQueryBuilder->createNamedParameter(0, ParameterType::INTEGER)),
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.inform_user', $rejectedQueryBuilder->createNamedParameter(1, ParameterType::INTEGER)),
+                $rejectedQueryBuilder->expr()->eq($this->tableName . '.rejected', $rejectedQueryBuilder->createNamedParameter(1, ParameterType::INTEGER))
             )
             ->from($this->tableName)
             ->groupBy($this->tableName . '.fe_user')
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $rows = array_values(array_reduce(
@@ -223,9 +217,6 @@ class AccessRepository extends Repository
      * @param int $expirationTimestamp
      *
      * @return Access[]
-     *
-     * @throws DBALException
-     * @throws Exception|\TYPO3\CMS\Extbase\Object\Exception
      */
     public function findExpirationUsers(int $expirationTimestamp): array
     {
@@ -238,7 +229,7 @@ class AccessRepository extends Repository
             )
             ->from($this->tableName)
             ->groupBy($this->tableName . '.fe_user')
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $dataMapper = GeneralUtility::makeInstance(DataMapper::class);
@@ -253,9 +244,6 @@ class AccessRepository extends Repository
      * @param int $expirationTimestamp
      *
      * @return array
-     *
-     * @throws DBALException
-     * @throws Exception|\TYPO3\CMS\Extbase\Object\Exception
      */
     public function findExpiringEntriesByUser(int $feUserId, int $expirationTimestamp): array
     {
@@ -269,7 +257,7 @@ class AccessRepository extends Repository
                 $queryBuilder->expr()->eq($this->tableName . '.fe_user', $feUserId)
             )
             ->from($this->tableName)
-            ->execute()
+            ->executeQuery()
             ->fetchAllAssociative();
 
         $dataMapper = GeneralUtility::makeInstance(DataMapper::class);

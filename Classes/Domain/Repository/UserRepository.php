@@ -26,10 +26,13 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  ***************************************************************/
 
 use Slub\DigasFeManagement\Domain\Model\User;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 
 /**
  * DiGA.Sax Frontend User repository
+ *
+ * @extends Repository<User>
  */
 class UserRepository extends Repository
 {
@@ -63,13 +66,13 @@ class UserRepository extends Repository
 
         /** @var User[] $user */
         $user = $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->equals('disable', true),
                 $query->in('usergroup', $feUserGroups),
                 $query->equals('tx_femanager_confirmedbyuser', 0),
                 $query->equals('tx_femanager_confirmedbyadmin', 0),
                 $query->lessThan('crdate', $deleteTimespan)
-            ]))
+            ))
             ->execute()
             ->toArray();
 
@@ -79,23 +82,25 @@ class UserRepository extends Repository
     /**
      * @param int $unusedTimestamp
      * @param array $feUserGroups Array of Frontend user groups (must be set in constants {$femanager.feUserGroups})
+     *
      * @return User[]
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    public function findUnusedAccounts(int $unusedTimestamp, array $feUserGroups)
+    public function findUnusedAccounts(int $unusedTimestamp, array $feUserGroups): array
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setStoragePageIds([$this->storagePid]);
 
         /** @var User[] $user */
         $user = $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->lessThan('lastlogin', $unusedTimestamp),
                 $query->equals('disable', false),
                 $query->equals('tx_femanager_confirmedbyuser', 1),
                 $query->in('usergroup', $feUserGroups),
                 $query->equals('inactivemessage_tstamp', null)
-            ]))
+            ))
             ->execute()
             ->toArray();
 
@@ -105,21 +110,23 @@ class UserRepository extends Repository
     /**
      * @param int $deleteTimestamp
      * @param array $feUserGroups Array of Frontend user groups (must be set in constants {$femanager.feUserGroups})
+     *
      * @return User[]
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    public function findAccountsToDelete(int $deleteTimestamp, array $feUserGroups)
+    public function findAccountsToDelete(int $deleteTimestamp, array $feUserGroups): array
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setStoragePageIds([$this->storagePid]);
 
         /** @var User[] $user */
         $user = $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->lessThan('lastlogin', $deleteTimestamp),
                 $query->in('usergroup', $feUserGroups),
                 $query->lessThan('inactivemessage_tstamp', $deleteTimestamp)
-            ]))
+            ))
             ->execute()
             ->toArray();
 
@@ -129,10 +136,12 @@ class UserRepository extends Repository
     /**
      * @param int $timestamp
      * @param array $feUserGroups Array of Frontend user groups (must be set in constants {$femanager.feUserGroups})
+     *
      * @return User[]
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    public function findDeactivatedAccounts(int $timestamp, array $feUserGroups)
+    public function findDeactivatedAccounts(int $timestamp, array $feUserGroups): array
     {
         $query = $this->createQuery();
         $query->getQuerySettings()
@@ -141,11 +150,11 @@ class UserRepository extends Repository
 
         /** @var User[] $user */
         $user = $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->equals('disable', true),
                 $query->in('usergroup', $feUserGroups),
                 $query->lessThan('inactivemessage_tstamp', $timestamp)
-            ]))
+            ))
             ->execute()
             ->toArray();
 
@@ -155,20 +164,22 @@ class UserRepository extends Repository
     /**
      * @param int $timestamp
      * @param array $tempFeUserGroups Array of temporary commercial frontend user groups (must be set in constants {$femanager.kitodoTempUserGroup})
+     *
      * @return User[]
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    public function findTemporaryAccounts(int $timestamp, array $tempFeUserGroups)
+    public function findTemporaryAccounts(int $timestamp, array $tempFeUserGroups): array
     {
         $query = $this->createQuery();
         $query->getQuerySettings()->setStoragePageIds([$this->storagePid]);
 
         /** @var User[] */
         return $query->matching(
-            $query->logicalAnd([
+            $query->logicalAnd(
                 $query->in('usergroup', $tempFeUserGroups),
                 $query->lessThan('crdate', $timestamp)
-            ]))
+            ))
             ->execute()
             ->toArray();
     }
