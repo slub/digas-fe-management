@@ -39,16 +39,20 @@ class DeleteInactiveAccountsCommand extends DigasBaseCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
+     * @return void
      */
-    public function initialize(InputInterface $input, OutputInterface $output)
+    public function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
     }
 
     /**
      * Configure the command by defining the name, options and arguments
+     *
+     * @return void
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this->setDescription('[DiGA.Sax FE Management] Delete fe_users registrations which were not activated.')
             ->addArgument(
@@ -65,12 +69,15 @@ class DeleteInactiveAccountsCommand extends DigasBaseCommand
      *
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Initialize IO
-        parent::execute($input, $output);
+        if (parent::execute($input, $output) !== Command::SUCCESS) {
+            return Command::FAILURE;
+        }
 
         $deleteCounter = 0;
         $timespan = $this->getTimespan($input);

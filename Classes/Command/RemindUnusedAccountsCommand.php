@@ -35,6 +35,7 @@ use TYPO3\CMS\Core\Mail\MailMessage;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility as ExtbaseLocalizationUtility;
 use TYPO3\CMS\Fluid\View\StandaloneView;
 
@@ -46,26 +47,30 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
     /**
      * @var int Reminder timespan in days.
      */
-    protected $unusedTimespan;
+    protected int $unusedTimespan;
 
     /**
      * @var int Deletion timespan in days.
      */
-    protected $deleteTimespan;
+    protected int $deleteTimespan;
 
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
+     * @return void
      */
-    public function initialize(InputInterface $input, OutputInterface $output)
+    public function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
     }
 
     /**
      * Configure the command by defining the name, options and arguments
+     *
+     * @return void
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this->setDescription('[DiGA.Sax FE Management] Remind fe_users which have not logged in for a while. Unused fe_users will be deleted after given timespan.')
             ->addArgument(
@@ -86,13 +91,17 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
      * @return int
+     *
+     * @throws InvalidQueryException
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Initialize IO
-        parent::execute($input, $output);
+        if (parent::execute($input, $output) !== Command::SUCCESS) {
+            return Command::FAILURE;
+        }
 
         if (MathUtility::canBeInterpretedAsInteger($input->getArgument('unusedTimespan'))) {
             $this->unusedTimespan = MathUtility::forceIntegerInRange((int)$input->getArgument('unusedTimespan'), 0);
@@ -118,9 +127,12 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
 
     /**
      * Send email to fe_users which have not logged in for a while
+     *
      * @param User $feUser
+     *
+     * @return void
      */
-    protected function sendEmail($feUser)
+    protected function sendEmail(User $feUser): void
     {
         $this->initUserLocal($feUser);
         $languageKey = $this->getLanguageKeyByUser($feUser);
@@ -157,9 +169,10 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      * Command to remind fe_users
      *
      * @return int
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    protected function remindUnusedAccounts()
+    protected function remindUnusedAccounts(): int
     {
         $remindCounter = 0;
         $time = new \DateTime();
@@ -189,9 +202,10 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      * Command to delete reminded fe_users
      *
      * @return int
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws InvalidQueryException
      */
-    protected function deleteUnusedAccounts()
+    protected function deleteUnusedAccounts(): int
     {
         $deleteCounter = 0;
         $time = new \DateTime();
@@ -218,53 +232,49 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      * Generate HTML Email content
      * Used Email Template: EXT:digas_fe_management/Resources/Private/Templates/Email/Html/RemindUnusedAccounts.html
      *
+     * @param string $languageKey
+     *
      * @return string
      */
-    protected function generateHtmlEmail(string $languageKey)
+    protected function generateHtmlEmail(string $languageKey): string
     {
-        // generate html email template
-        $htmlTemplate = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Html/RemindUnusedAccounts.html');
-        $htmlView = GeneralUtility::makeInstance(StandaloneView::class);
-        $htmlView->setFormat('html');
-        $htmlView->setTemplatePathAndFilename($htmlTemplate);
-        // Needed so the html template can use <f:layout name="Email" />.
-        $htmlView->setLayoutRootPaths(['EXT:digas_fe_management/Resources/Private/Layouts/']);
-        // https://stackoverflow.com/questions/46807995/create-a-link-in-backend-to-a-frontend-page
-        $site = GeneralUtility::makeInstance(SiteFinder::class)->getSiteByPageId($this->settings['pids.']['loginPage']);
-        $loginUrl = (string)$site->getRouter()->generateUri($this->settings['pids.']['loginPage']);
-        $htmlView->assignMultiple([
-            'loginUrl' => $loginUrl,
-            'unusedTimespan' => $this->unusedTimespan,
-            'deleteTimespan' => $this->deleteTimespan,
-            'languageKey' => $languageKey
-        ]);
-
-        return $htmlView->render();
+        return $this->generateEmail('html', $languageKey);
     }
 
     /**
      * Generate Text Email content
      * Used Email Template: EXT:digas_fe_management/Resources/Private/Templates/Email/Text/RemindUnusedAccounts.html
      *
+     * @param string $languageKey
+     *
      * @return string
      */
-    protected function generateTextEmail(string $languageKey)
+    protected function generateTextEmail(string $languageKey): string
     {
-        // generate text email template
-        $textTemplate = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Text/RemindUnusedAccounts.html');
-        $textView = GeneralUtility::makeInstance(StandaloneView::class);
-        $textView->setFormat('text');
-        $textView->setTemplatePathAndFilename($textTemplate);
+        return $this->generateEmail('text', $languageKey);
+    }
+
+    private function generateEmail(string $format, string $languageKey): string
+    {
+        $template = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Html/RemindUnusedAccounts.html');
+        $view = GeneralUtility::makeInstance(StandaloneView::class);
+        $view->setFormat($format);
+        $view->setTemplatePathAndFilename($template);
+
+        if ($format === 'html') {
+            // Needed so the html template can use <f:layout name="Email" />.
+            $view->setLayoutRootPaths(['EXT:digas_fe_management/Resources/Private/Layouts/']);
+        }
         // https://stackoverflow.com/questions/46807995/create-a-link-in-backend-to-a-frontend-page
         $site = GeneralUtility::makeInstance(SiteFinder::class)->getSiteByPageId($this->settings['pids.']['loginPage']);
-        $loginUrl = (string)$site->getRouter()->generateUri($this->settings['pids.']['loginPage']);
-        $textView->assignMultiple([
+        $loginUrl = (string) $site->getRouter()->generateUri($this->settings['pids.']['loginPage']);
+        $view->assignMultiple([
             'loginUrl' => $loginUrl,
             'unusedTimespan' => $this->unusedTimespan,
             'deleteTimespan' => $this->deleteTimespan,
             'languageKey' => $languageKey
         ]);
 
-        return $textView->render();
+        return $view->render();
     }
 }
