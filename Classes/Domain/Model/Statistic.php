@@ -25,7 +25,6 @@ namespace Slub\DigasFeManagement\Domain\Model;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**

@@ -25,7 +25,6 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Doctrine\DBAL\Driver\Exception;
 use Doctrine\DBAL\ParameterType;
 use Slub\DigasFeManagement\Domain\Model\Access;
 use TYPO3\CMS\Core\Database\ConnectionPool;

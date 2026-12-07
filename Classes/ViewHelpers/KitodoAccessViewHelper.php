@@ -27,7 +27,7 @@ namespace Slub\DigasFeManagement\ViewHelpers;
 
 use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\UserRepository;
-use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
+use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManager;
@@ -35,7 +35,6 @@ use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3Fluid\Fluid\Core\Rendering\RenderingContextInterface;
 use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 
 /**
@@ -111,7 +110,6 @@ class KitodoAccessViewHelper extends AbstractViewHelper
 
         // check if document has public access
         // restrictions === 'nein' means, there are no restrictions.
-        // @phpstan-ignore-next-line
         if ($kitodoDocument['restrictions'] === 'nein' ) {
             return true;
         }
@@ -120,14 +118,10 @@ class KitodoAccessViewHelper extends AbstractViewHelper
         if (GeneralUtility::makeInstance(Context::class)->getPropertyFromAspect('frontend.user','isLoggedIn')) {
             //invoke user repository
             $userRepository = GeneralUtility::makeInstance(UserRepository::class);
-            /**
-             * @var User $currentUser
-             */
+            /** @var User $currentUser */
             $currentUser = $userRepository->findByUid($GLOBALS['TSFE']->fe_user->user['uid']);
             //get accessible documents of current fe_user
             $accessIds = $this->getKitodoDocumentAccessIdsAsArray($currentUser->getKitodoDocumentAccess());
-
-            // @phpstan-ignore-next-line
             return in_array($kitodoDocument['record_id'], $accessIds);
         }
         return false;

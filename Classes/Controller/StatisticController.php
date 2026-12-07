@@ -27,11 +27,12 @@ namespace Slub\DigasFeManagement\Controller;
 
 use In2code\Femanager\Controller\AbstractController;
 use In2code\Femanager\Utility\LocalizationUtility;
+use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
 use Slub\DigasFeManagement\Domain\Model\Statistic;
 use Slub\DigasFeManagement\Domain\Repository\StatisticRepository;
 use Slub\DigasFeManagement\Utility\RequestUtility;
 use Slub\DigasFeManagement\Domain\Validator\StatisticTstampValidator;
-use Slub\SlubWebDigas\Domain\Repository\KitodoDocumentRepository;
+use Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -47,10 +48,10 @@ class StatisticController extends AbstractController
     /**
      * This holds the current document
      *
-     * @var \Kitodo\Dlf\Domain\Model\Document
+     * @var KitodoDocument|null
      * @access protected
      */
-    protected $document;
+    protected ?KitodoDocument $document = null;
 
     /**
      * @var StatisticRepository
@@ -144,7 +145,7 @@ class StatisticController extends AbstractController
             $statisticEntry = new Statistic();
 
             $statisticEntry->setFeUser($this->user);
-            $statisticEntry->setDocument($this->document->getUid());
+            $statisticEntry->setDocument($this->document);
         }
 
         switch ($countType) {

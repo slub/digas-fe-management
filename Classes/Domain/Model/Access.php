@@ -2,7 +2,6 @@
 
 namespace Slub\DigasFeManagement\Domain\Model;
 
-use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /***************************************************************

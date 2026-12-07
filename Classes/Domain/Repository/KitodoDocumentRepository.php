@@ -26,17 +26,18 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  ***************************************************************/
 
 use Doctrine\DBAL\ArrayParameterType;
-use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
+use Kitodo\Dlf\Domain\Repository\DocumentRepository;
+use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use \TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\DomainObject\DomainObjectInterface;
 use TYPO3\CMS\Extbase\Persistence\Generic\Mapper\DataMapper;
-use TYPO3\CMS\Extbase\Persistence\Repository;
-
+use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 /**
  * DiGA.Sax Kitodo Document repository
+ *
+ * @method KitodoDocument|null findByUid(int $uid) Get a document by its UID
  */
-class KitodoDocumentRepository extends Repository
+class KitodoDocumentRepository extends DocumentRepository
 {
     /**
      * @var string
@@ -63,6 +64,22 @@ class KitodoDocumentRepository extends Repository
             ->fetchAllAssociative();
 
         return $this->dataMapQueryResult($documents);
+    }
+
+    /**
+     * Find all records younger than the given timestamp
+     *
+     * @param int $timestamp
+     *
+     * @return QueryResultInterface<int, KitodoDocument>
+     */
+    public function findYoungerThan(int $timestamp)
+    {
+        $query = $this->createQuery();
+        $query->matching($query->logicalAnd($query->greaterThan('tstamp', $timestamp)));
+        /** @var QueryResultInterface<int, KitodoDocument> $result */
+        $result = $query->execute();
+        return $result;
     }
 
     /**
