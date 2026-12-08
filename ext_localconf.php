@@ -46,7 +46,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['femanager']['setCookieOnLogin'] = '1'
 
 // load additional pageTSconfig
 \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addPageTSConfig(
-    '<INCLUDE_TYPOSCRIPT: source="FILE:EXT:digas_fe_management/Configuration/PageTSconfig/setup.typoscript">'
+    "@import 'EXT:digas_fe_management/Configuration/PageTSconfig/setup.typoscript'"
 );
 
 // german language file for fe_change_pwd

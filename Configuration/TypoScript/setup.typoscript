@@ -1,26 +1,26 @@
 #fe_login
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/fe_login/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/fe_login/*.typoscript'
 
 #femanager
-<INCLUDE_TYPOSCRIPT: source="FILE:EXT:femanager/Configuration/TypoScript/Main/setup.typoscript">
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/femanager/">
+@import 'EXT:femanager/Configuration/TypoScript/Main/setup.typoscript'
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/femanager/*.typoscript'
 
 #fe_change_pwd
-<INCLUDE_TYPOSCRIPT: source="FILE:EXT:fe_change_pwd/Configuration/TypoScript/setup.typoscript">
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/fe_change_pwd/">
+@import 'EXT:fe_change_pwd/Configuration/TypoScript/setup.typoscript'
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/fe_change_pwd/*.typoscript'
 
 #form
-<INCLUDE_TYPOSCRIPT: source="FILE:EXT:form/Configuration/TypoScript/setup.typoscript">
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/form/">
+@import 'EXT:form/Configuration/TypoScript/setup.typoscript'
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/form/*.typoscript'
 
 #slub_web_digas
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/slub_web_digas/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/slub_web_digas/*.typoscript'
 
 #slub_web_digas
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/slub_web_digas/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/slub_web_digas/*.typoscript'
 
 #base configuration
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/config/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/config/*.typoscript'
 
 #save search
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/search/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Setup/Extensions/search/*.typoscript'

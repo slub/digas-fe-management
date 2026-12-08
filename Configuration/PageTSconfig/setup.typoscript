@@ -1,1 +1,1 @@
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/PageTSconfig/Setup/">
+@import 'EXT:digas_fe_management/Configuration/PageTSconfig/Setup/*.typoscript'
