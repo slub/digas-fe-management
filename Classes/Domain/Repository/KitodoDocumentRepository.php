@@ -26,16 +26,13 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  ***************************************************************/
 
 use Doctrine\DBAL\ArrayParameterType;
+use Kitodo\Dlf\Domain\Model\Document;
 use Kitodo\Dlf\Domain\Repository\DocumentRepository;
-use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use \TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Generic\Mapper\DataMapper;
-use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
 /**
  * DiGA.Sax Kitodo Document repository
- *
- * @method KitodoDocument|null findByUid(int $uid) Get a document by its UID
  */
 class KitodoDocumentRepository extends DocumentRepository
 {
@@ -67,22 +64,6 @@ class KitodoDocumentRepository extends DocumentRepository
     }
 
     /**
-     * Find all records younger than the given timestamp
-     *
-     * @param int $timestamp
-     *
-     * @return QueryResultInterface<int, KitodoDocument>
-     */
-    public function findYoungerThan(int $timestamp)
-    {
-        $query = $this->createQuery();
-        $query->matching($query->logicalAnd($query->greaterThan('tstamp', $timestamp)));
-        /** @var QueryResultInterface<int, KitodoDocument> $result */
-        $result = $query->execute();
-        return $result;
-    }
-
-    /**
      * Map statistic query result to statistic objects
      *
      * @param array $rows
@@ -92,6 +73,6 @@ class KitodoDocumentRepository extends DocumentRepository
     protected function dataMapQueryResult(array $rows): array
     {
         $dataMapper = GeneralUtility::makeInstance(DataMapper::class);
-        return $dataMapper->map(KitodoDocument::class, $rows);
+        return $dataMapper->map(Document::class, $rows);
     }
 }

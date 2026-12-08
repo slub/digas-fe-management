@@ -25,9 +25,9 @@ namespace Slub\DigasFeManagement\ViewHelpers;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
+use Kitodo\Dlf\Domain\Model\Document;
 use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\UserRepository;
-use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManager;
@@ -166,9 +166,9 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      *
      * @param int $uid
      *
-     * @return KitodoDocument|false
+     * @return Document|false
      */
-    protected function getDlfDocument(int $uid) : KitodoDocument|false
+    protected function getDlfDocument(int $uid) : Document|false
     {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_dlf_documents');

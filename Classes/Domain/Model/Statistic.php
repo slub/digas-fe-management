@@ -25,6 +25,7 @@ namespace Slub\DigasFeManagement\Domain\Model;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
+use Kitodo\Dlf\Domain\Model\Document;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
@@ -41,9 +42,9 @@ class Statistic extends AbstractEntity
     /**
      * document
      *
-     * @var KitodoDocument
+     * @var Document
      */
-    protected KitodoDocument $document;
+    protected Document $document;
 
     /**
      * @var User
@@ -86,9 +87,9 @@ class Statistic extends AbstractEntity
     /**
      * Returns the document
      *
-     * @return KitodoDocument $document
+     * @return Document $document
      */
-    public function getDocument(): KitodoDocument
+    public function getDocument(): Document
     {
         return $this->document;
     }
@@ -96,11 +97,11 @@ class Statistic extends AbstractEntity
     /**
      * Sets the document
      *
-     * @param KitodoDocument $document
+     * @param Document $document
      *
      * @return void
      */
-    public function setDocument(KitodoDocument $document): void
+    public function setDocument(Document $document): void
     {
         $this->document = $document;
     }

@@ -27,7 +27,7 @@ namespace Slub\DigasFeManagement\Controller;
 
 use In2code\Femanager\Controller\AbstractController;
 use In2code\Femanager\Utility\LocalizationUtility;
-use Slub\DigasFeManagement\Domain\Model\KitodoDocument;
+use Kitodo\Dlf\Domain\Model\Document;
 use Slub\DigasFeManagement\Domain\Model\Statistic;
 use Slub\DigasFeManagement\Domain\Repository\StatisticRepository;
 use Slub\DigasFeManagement\Utility\RequestUtility;
@@ -48,10 +48,10 @@ class StatisticController extends AbstractController
     /**
      * This holds the current document
      *
-     * @var KitodoDocument|null
+     * @var Document|null
      * @access protected
      */
-    protected ?KitodoDocument $document = null;
+    protected ?Document $document = null;
 
     /**
      * @var StatisticRepository

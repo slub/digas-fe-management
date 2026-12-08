@@ -2,6 +2,7 @@
 
 namespace Slub\DigasFeManagement\Domain\Model;
 
+use Kitodo\Dlf\Domain\Model\Document;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /***************************************************************
@@ -35,9 +36,9 @@ class Access extends AbstractEntity
     /**
      * dlfDocument
      *
-     * @var KitodoDocument|null
+     * @var Document|null
      */
-    protected ?KitodoDocument $dlfDocument;
+    protected ?Document $dlfDocument;
 
     /**
      * recordId
@@ -122,9 +123,9 @@ class Access extends AbstractEntity
     /**
      * Returns the dlfDocument
      *
-     * @return KitodoDocument|null $dlfDocument
+     * @return Document|null $dlfDocument
      */
-    public function getDlfDocument(): ?KitodoDocument
+    public function getDlfDocument(): ?Document
     {
         return $this->dlfDocument;
     }
@@ -132,11 +133,11 @@ class Access extends AbstractEntity
     /**
      * Sets the dlfDocument
      *
-     * @param KitodoDocument $dlfDocument
+     * @param Document $dlfDocument
      *
      * @return void
      */
-    public function setDlfDocument(KitodoDocument $dlfDocument): void
+    public function setDlfDocument(Document $dlfDocument): void
     {
         $this->dlfDocument = $dlfDocument;
     }
