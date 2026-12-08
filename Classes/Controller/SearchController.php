@@ -31,6 +31,7 @@ use Slub\DigasFeManagement\Domain\Model\Search;
 use Slub\DigasFeManagement\Domain\Repository\SearchRepository;
 use Slub\DigasFeManagement\Utility\RequestUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 /**
@@ -38,7 +39,6 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
  */
 class SearchController extends AbstractController
 {
-
     /**
      * @access protected
      * @var SearchRepository
@@ -64,6 +64,10 @@ class SearchController extends AbstractController
      */
     public function listAction(): ResponseInterface
     {
+        if (($this->settings['view'] ?? '') === 'save') {
+            return new ForwardResponse('save');
+        }
+
         $userUid = $this->user->getUid();
 
         $this->view->assignMultiple([

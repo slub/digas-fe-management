@@ -37,6 +37,7 @@ use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Mvc\Exception\NoSuchArgumentException;
 use TYPO3\CMS\Extbase\Persistence\Generic\Typo3QuerySettings;
 
@@ -180,6 +181,11 @@ class StatisticController extends AbstractController
      */
     public function viewAction(): ResponseInterface
     {
+        $view = $this->settings['view'] ?? 'view';
+        if ($view === 'administration' || $view === 'viewSingle') {
+            return new ForwardResponse($view);
+        }
+
         if (!$this->user) {
             // if no logged-in user is present, the plugin will fail --> abort
             return $this->htmlResponse();

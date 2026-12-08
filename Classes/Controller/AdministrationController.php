@@ -38,6 +38,7 @@ use Slub\DigasFeManagement\Domain\Model\User;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility as ExtbaseLocalizationUtility;
 use TYPO3\CMS\Extbase\Annotation\Validate;
@@ -64,6 +65,11 @@ class AdministrationController extends AbstractController
      */
     public function listAction(array $filter = []): ResponseInterface
     {
+        if (($this->settings['view'] ?? '') === 'createUser') {
+            return (new ForwardResponse('new'))
+                ->withControllerName('Invitation');
+        }
+
         $arguments = $this->request->getArguments();
 
         $this->view->assignMultiple(

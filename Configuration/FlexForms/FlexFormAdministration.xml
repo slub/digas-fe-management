@@ -10,8 +10,7 @@
 				</TCEforms>
 				<type>array</type>
 				<el>
-					<!-- Also set allowed controller actions in \In2code\Femanager\Domain\Repository\PluginRepository::$scaString -->
-					<switchableControllerActions>
+					<settings.view>
 						<TCEforms>
 							<label>LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view</label>
 							<onChange>reload</onChange>
@@ -25,18 +24,18 @@
 									</numIndex>
 									<numIndex index="1" type="array">
 										<numIndex index="0">LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view.list</numIndex>
-										<numIndex index="1">Administration->list;Administration->show;Administration->editUser;Administration->deactivateUser;Administration->updateUser;</numIndex>
+										<numIndex index="1">list</numIndex>
 									</numIndex>
 									<numIndex index="3" type="array">
 										<numIndex index="0">LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view.createUser</numIndex>
-										<numIndex index="1">Invitation->new;Invitation->create;Invitation->edit;Invitation->update;Invitation->delete;Invitation->status;</numIndex>
+										<numIndex index="1">createUser</numIndex>
 									</numIndex>
 								</items>
 								<maxitems>1</maxitems>
 								<size>1</size>
 							</config>
 						</TCEforms>
-					</switchableControllerActions>
+					</settings.view>
 				</el>
 			</ROOT>
 		</main>
@@ -44,7 +43,7 @@
 			<ROOT>
 				<TCEforms>
 					<sheetTitle>LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.list.title</sheetTitle>
-					<displayCond><![CDATA[FIELD:main.switchableControllerActions:=:Administration->list;Administration->show;Administration->editUser;Administration->deactivateUser;Administration->updateUser;]]></displayCond>
+					<displayCond><![CDATA[FIELD:main.settings\.view:=:list]]></displayCond>
 				</TCEforms>
 				<type>array</type>
 				<el>

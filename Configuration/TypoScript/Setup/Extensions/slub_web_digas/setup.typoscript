@@ -37,12 +37,9 @@ downloadHelper {
         extensionName = DigasFeManagement
         pluginName = Statistic
         vendorName = Slub
+        controller = Statistic
+        action = downloadLink
 
-        switchableControllerActions {
-            Statistic {
-                1 = downloadLink
-            }
-        }
     }
 }
 [GLOBAL]

@@ -19,11 +19,8 @@ saveSearchAjaxRequest {
         pluginName = Search
         vendorName = Slub
 
-        switchableControllerActions {
-            Search {
-                1 = create
-            }
-        }
+        controller = Search
+        action = create
         view < plugin.tx_digasfemanagement.view
         persistence < plugin.tx_digasfemanagement.persistence
         settings < plugin.tx_digasfemanagement.settings
