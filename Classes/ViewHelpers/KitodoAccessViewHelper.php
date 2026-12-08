@@ -25,12 +25,10 @@ namespace Slub\DigasFeManagement\ViewHelpers;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Kitodo\Dlf\Domain\Model\Document;
 use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\UserRepository;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Extbase\Configuration\ConfigurationManager;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 use TYPO3\CMS\Core\Context\Context;
@@ -89,11 +87,16 @@ class KitodoAccessViewHelper extends AbstractViewHelper
             return false;
         }
 
+        $context = GeneralUtility::makeInstance(Context::class);
+        $kitodoGroupsAccess = [];
+
         // check group access - return TRUE if access by group is granted
-        if (!empty($settings = KitodoAccessViewHelper::getSettings())) {
+        $settings = $this->getSettings();
+        if (!empty($settings)) {
+            $contextGroupIds = $context->getPropertyFromAspect('frontend.user', 'groupIds', []);
             $kitodoGroupsAccess = array_intersect(
-                explode(',', $GLOBALS['TSFE']->fe_user->user['usergroup']),
-                explode(',', $settings['kitodoAccessGroups'])
+                array_map('intval', is_array($contextGroupIds) ? $contextGroupIds : explode(',', (string)$contextGroupIds)),
+                array_map('intval', array_filter(explode(',', (string)($settings['kitodoAccessGroups'] ?? ''))))
             );
         }
         if (!empty($kitodoGroupsAccess)) {
@@ -115,14 +118,21 @@ class KitodoAccessViewHelper extends AbstractViewHelper
         }
 
         // check decided access for current fe-user
-        if (GeneralUtility::makeInstance(Context::class)->getPropertyFromAspect('frontend.user','isLoggedIn')) {
+        if ($context->getPropertyFromAspect('frontend.user', 'isLoggedIn', false)) {
             //invoke user repository
             $userRepository = GeneralUtility::makeInstance(UserRepository::class);
+            $userUid = (int)$context->getPropertyFromAspect('frontend.user', 'id', 0);
+            if ($userUid === 0) {
+                return false;
+            }
             /** @var User $currentUser */
-            $currentUser = $userRepository->findByUid($GLOBALS['TSFE']->fe_user->user['uid']);
+            $currentUser = $userRepository->findByUid($userUid);
+            if (!$currentUser instanceof User) {
+                return false;
+            }
             //get accessible documents of current fe_user
             $accessIds = $this->getKitodoDocumentAccessIdsAsArray($currentUser->getKitodoDocumentAccess());
-            return in_array($kitodoDocument['record_id'], $accessIds);
+            return in_array((string)$kitodoDocument['record_id'], $accessIds, true);
         }
         return false;
     }
@@ -134,9 +144,9 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      */
     protected function getSettings(): array
     {
-        $configurationManager = GeneralUtility::makeInstance(ConfigurationManager::class);
+        $configurationManager = GeneralUtility::makeInstance(ConfigurationManagerInterface::class);
         $typoScriptConfiguration = $configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FULL_TYPOSCRIPT);
-        return $typoScriptConfiguration['plugin.']['tx_digasfemanagement.']['settings.'];
+        return $typoScriptConfiguration['plugin.']['tx_digasfemanagement.']['settings.'] ?? [];
     }
 
 
@@ -166,9 +176,9 @@ class KitodoAccessViewHelper extends AbstractViewHelper
      *
      * @param int $uid
      *
-     * @return Document|false
+     * @return array|false
      */
-    protected function getDlfDocument(int $uid) : Document|false
+    protected function getDlfDocument(int $uid): array|false
     {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_dlf_documents');
