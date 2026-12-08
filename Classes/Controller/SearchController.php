@@ -72,8 +72,7 @@ class SearchController extends AbstractController
             $userUid = $this->user->getUid();
 
             $this->view->assignMultiple([
-                // @phpstan-ignore-next-line
-                'savedSearches' => $this->searchRepository->findByFeUser($userUid),
+                'savedSearches' => $this->searchRepository->findBy(['feUser' => $userUid]),
                 'token' => GeneralUtility::hmac((string)$userUid, (string) $this->user->getCrdate()->getTimestamp()),
                 'user' => $userUid
             ]);
