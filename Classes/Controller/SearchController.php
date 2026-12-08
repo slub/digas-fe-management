@@ -68,14 +68,16 @@ class SearchController extends AbstractController
             return new ForwardResponse('save');
         }
 
-        $userUid = $this->user->getUid();
+        if ($this->user !== null && $this->user->getUid()) {
+            $userUid = $this->user->getUid();
 
-        $this->view->assignMultiple([
-            // @phpstan-ignore-next-line
-            'savedSearches' => $this->searchRepository->findByFeUser($userUid),
-            'token' => GeneralUtility::hmac((string)$userUid, (string) $this->user->getCrdate()->getTimestamp()),
-            'user' => $userUid
-        ]);
+            $this->view->assignMultiple([
+                // @phpstan-ignore-next-line
+                'savedSearches' => $this->searchRepository->findByFeUser($userUid),
+                'token' => GeneralUtility::hmac((string)$userUid, (string) $this->user->getCrdate()->getTimestamp()),
+                'user' => $userUid
+            ]);
+        }
 
         return $this->htmlResponse();
     }
@@ -97,8 +99,7 @@ class SearchController extends AbstractController
      */
     public function createAction(): ResponseInterface
     {
-        if ($this->user !==NULL && $this->user->getUid()) {
-
+        if ($this->user !== null && $this->user->getUid()) {
             $searchParams = RequestUtility::getParameter('tx_dlf_search');
 
             $searchParameters = is_array($searchParams) ? ($searchParams['searchParameter'] ?? null) : null;
@@ -140,7 +141,7 @@ class SearchController extends AbstractController
      */
     public function deleteAction(Search $search): ResponseInterface
     {
-        if ($this->user !==NULL && $this->user->getUid() && $search->getFeUser() === $this->user->getUid()) {
+        if ($this->user !== null && $this->user->getUid() && $search->getFeUser() === $this->user->getUid()) {
             $this->searchRepository->remove($search);
             $this->addFlashMessage(
                 LocalizationUtility::translate(
