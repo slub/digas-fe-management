@@ -13,7 +13,7 @@ page.10 {
 }
 
 # Download Statistic
-[getTSFE().type == 20182126]
+[traverse(request.getQueryParams(), 'type') == 20182126]
 
 config {
     disableAllHeaderCode = 1
