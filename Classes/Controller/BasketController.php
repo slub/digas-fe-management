@@ -28,7 +28,11 @@ namespace Slub\DigasFeManagement\Controller;
 use In2code\Femanager\Controller\AbstractController;
 use In2code\Femanager\Utility\StringUtility;
 use Slub\DigasFeManagement\Domain\Model\Access;
-use TYPO3\CMS\Extbase\Mvc\Exception\StopActionException;
+use Psr\Http\Message\ResponseInterface;
+use Slub\DigasFeManagement\Domain\Repository\AccessRepository;
+use Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -39,27 +43,27 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 class BasketController extends AbstractController
 {
     /**
-     * @var \Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository
+     * @var KitodoDocumentRepository
      */
-    protected $kitodoDocumentRepository;
+    protected KitodoDocumentRepository $kitodoDocumentRepository;
 
     /**
-     * @param \Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository $kitodoDocumentRepository
+     * @param KitodoDocumentRepository $kitodoDocumentRepository
      */
-    public function injectKitodoDocumentRepository(\Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository $kitodoDocumentRepository)
+    public function injectKitodoDocumentRepository(KitodoDocumentRepository $kitodoDocumentRepository)
     {
         $this->kitodoDocumentRepository = $kitodoDocumentRepository;
     }
 
     /**
-     * @var \Slub\DigasFeManagement\Domain\Repository\AccessRepository
+     * @var AccessRepository
      */
-    protected $accessRepository;
+    protected AccessRepository $accessRepository;
 
     /**
-     * @param \Slub\DigasFeManagement\Domain\Repository\AccessRepository $accessRepository
+     * @param AccessRepository $accessRepository
      */
-    public function injectAccessRepository(\Slub\DigasFeManagement\Domain\Repository\AccessRepository $accessRepository)
+    public function injectAccessRepository(AccessRepository $accessRepository)
     {
         $this->accessRepository = $accessRepository;
     }
@@ -77,9 +81,9 @@ class BasketController extends AbstractController
 
 
     /**
-     * @throws StopActionException
+     * @return void
      */
-    public function initializeAction()
+    public function initializeAction(): void
     {
         parent::initializeAction();
 
@@ -150,10 +154,9 @@ class BasketController extends AbstractController
     /**
      * action request
      *
-     * @return void
-     * @throws StopActionException
+     * @return ResponseInterface
      */
-    public function indexAction()
+    public function indexAction(): ResponseInterface
     {
         $this->view->assignMultiple([
             'documents' => [
@@ -167,17 +170,26 @@ class BasketController extends AbstractController
         // add basket empty message
         if (!$this->documents['newDocumentRequests'] && !$this->documents['oldDocumentRequests'] && !$this->requestParams['sent']) {
             $this->addFlashMessage(
-                LocalizationUtility::translate('basket.empty', 'DigasFeManagement'), '', -2
+                LocalizationUtility::translate('basket.empty', 'DigasFeManagement'),
+                '',
+                ContextualFeedbackSeverity::NOTICE
             );
         }
+
+        return $this->htmlResponse();
     }
 
-    public function overviewAction()
+    /**
+     * action request
+     *
+     * @return ResponseInterface
+     */
+    public function overviewAction(): ResponseInterface
     {
         $documents = array_merge($this->documents['newDocumentRequests'], $this->documents['rejectedDocumentRequests']);
 
         if (empty($documents)) {
-            $this->redirect('index');
+            return $this->redirect('index');
         }
 
         $this->view->assignMultiple([
@@ -185,17 +197,18 @@ class BasketController extends AbstractController
             'documents' => $documents,
             'request' => $this->requestParams
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
      * action request
      *
-     * @return void
-     * @throws StopActionException
+     * @return ResponseInterface
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
      */
-    public function requestAction()
+    public function requestAction(): ResponseInterface
     {
         $documents = [];
 
@@ -241,7 +254,7 @@ class BasketController extends AbstractController
                     'DigasFeManagement'
                 )
             );
-            $this->redirect('index', null, null, ['request' => ['sent' => true]]);
+            return $this->redirect('index', null, null, ['request' => ['sent' => true]]);
         } else {
             $this->addFlashMessage(
                 LocalizationUtility::translate(
@@ -249,17 +262,17 @@ class BasketController extends AbstractController
                     'DigasFeManagement'
                 ),
                 '',
-                \TYPO3\CMS\Core\Messaging\AbstractMessage::ERROR
+                ContextualFeedbackSeverity::ERROR
             );
         }
 
-        $this->redirect('index');
+        return $this->redirect('index');
     }
 
     /**
      * test is user is logged in
      *
-     * @throws StopActionException
+     * @throws PropagateResponseException
      */
     protected function checkUserLoggedIn()
     {
@@ -267,7 +280,7 @@ class BasketController extends AbstractController
         if (empty($this->user) || empty($this->user->getUid())) {
             $uriBuilder = $this->uriBuilder;
             $uri = $uriBuilder->setTargetPageUid($this->settings['pids']['loginPage'])->build();
-            $this->redirectToUri($uri);
+            throw new PropagateResponseException($this->redirectToUri($uri));
         }
     }
 
@@ -276,6 +289,7 @@ class BasketController extends AbstractController
      *
      * @param Access[] $documents
      * @param string $message
+     *
      * @return bool
      */
     protected function sendRequestAccessMail(array $documents, string $message = ''): bool

@@ -33,7 +33,7 @@ class AfterPasswordChangedEventListener
     /**
      * @var AfterPasswordChange
      */
-    private $afterPasswordChange;
+    private AfterPasswordChange $afterPasswordChange;
 
     public function __construct(AfterPasswordChange $afterPasswordChange)
     {

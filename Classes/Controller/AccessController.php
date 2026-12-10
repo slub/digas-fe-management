@@ -30,8 +30,10 @@ use Slub\DigasFeManagement\Domain\Model\Access;
 use Slub\DigasFeManagement\Domain\Model\User;
 use Slub\DigasFeManagement\Domain\Repository\AccessRepository;
 use Slub\DigasFeManagement\Domain\Repository\KitodoDocumentRepository;
-use TYPO3\CMS\Core\Messaging\AbstractMessage;
-use TYPO3\CMS\Extbase\Mvc\Exception\StopActionException;
+use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use TYPO3\CMS\Extbase\Http\ForwardResponse;
 use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
 use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -46,7 +48,7 @@ class AccessController extends AbstractController
      *
      * @var AccessRepository
      */
-    protected $accessRepository = null;
+    protected AccessRepository $accessRepository;
 
     /**
      * @param AccessRepository $accessRepository
@@ -61,7 +63,7 @@ class AccessController extends AbstractController
      *
      * @var KitodoDocumentRepository
      */
-    protected $kitodoDocumentRepository = null;
+    protected KitodoDocumentRepository $kitodoDocumentRepository;
 
     /**
      * @param KitodoDocumentRepository $kitodoDocumentRepository
@@ -72,9 +74,9 @@ class AccessController extends AbstractController
     }
 
     /**
-     *
+     * @return void
      */
-    public function initializeAction()
+    public function initializeAction(): void
     {
         parent::initializeAction();
 
@@ -88,9 +90,10 @@ class AccessController extends AbstractController
      * List granted and pending access for documents for single fe_user
      *
      * @param User|null $user
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    public function listAction(?User $user = null)
+    public function listAction(?User $user = null): ResponseInterface
     {
         $accessGranted = [];
         $accessPending = [];
@@ -150,21 +153,26 @@ class AccessController extends AbstractController
 
         if ($informUser) {
             $this->addFlashMessage(
-                LocalizationUtility::translate($this->settings['languageFile'] . ':access.user.inform'), '' ,1
+                LocalizationUtility::translate($this->settings['languageFile'] . ':access.user.inform'),
+                '',
+                ContextualFeedbackSeverity::INFO
             );
         }
+
+        return $this->htmlResponse();
     }
 
     /**
      * @param User $user
+     *
      * @throws IllegalObjectTypeException
-     * @throws StopActionException
      * @throws UnknownObjectException
+     * @throws PropagateResponseException
      */
-    public function informUserAction(User $user)
+    public function informUserAction(User $user): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-            return;
+            $this->throwStatus(403, 'Forbidden');
         }
 
         /** @var Access $documentAccess */
@@ -180,41 +188,51 @@ class AccessController extends AbstractController
         );
 
         //redirect to list view
-        $this->redirect('list', null, null, ['user' => $user]);
+        return $this->redirect('list', null, null, ['user' => $user]);
     }
 
     /**
      * @param User $user
      * @param Access|null $access
-     * @return void
+     *
+     * @return ResponseInterface
+     *
+     * @throws PropagateResponseException
      */
-    public function newAction(User $user, ?Access $access = null)
+    public function newAction(User $user, ?Access $access = null): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-             return;
+            $this->throwStatus(403, 'Forbidden');
         }
 
         $this->view->assignMultiple([
             'user' => $user,
             'access' => $access
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
      * @param User $user
      * @param Access $access
-     * @return void
+     *
+     * @return ResponseInterface
+     *
      * @throws IllegalObjectTypeException
-     * @throws StopActionException
+     * @throws PropagateResponseException
      */
-    public function createAction(User $user, Access $access)
+    public function createAction(User $user, Access $access): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-             return;
+            $this->throwStatus(403, 'Forbidden');
         }
 
         // process and validate form data
         $access = $this->processFormData($user, $access, 'new');
+        if ($access instanceof ResponseInterface) {
+            return $access;
+        }
 
         // add to database
         $this->accessRepository->add($access);
@@ -224,7 +242,7 @@ class AccessController extends AbstractController
         $this->addFlashMessage(sprintf($message, $access->getRecordId()));
 
         // redirect to list view
-        $this->redirect('list', null, null, ['user' => $user]);
+        return $this->redirect('list', null, null, ['user' => $user]);
     }
 
     /**
@@ -232,19 +250,24 @@ class AccessController extends AbstractController
      *
      * @param User $user
      * @param Access $access
-     * @return void
+     *
+     * @return ResponseInterface
+     *
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
-     * @throws StopActionException
+     * @throws PropagateResponseException
      */
-    public function approveAction(User $user, Access $access)
+    public function approveAction(User $user, Access $access): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-             return;
+            $this->throwStatus(403, 'Forbidden');
         }
 
         // process and validate form data
         $access = $this->processFormData($user, $access);
+        if ($access instanceof ResponseInterface) {
+            return $access;
+        }
 
         // update access to document
         $this->accessRepository->update($access);
@@ -255,7 +278,7 @@ class AccessController extends AbstractController
         $this->addFlashMessage(sprintf($message, $access->getRecordId()));
 
         // redirect to list view
-        $this->redirect('list', null, null, ['user' => $user]);
+        return $this->redirect('list', null, null, ['user' => $user]);
     }
 
 
@@ -263,10 +286,10 @@ class AccessController extends AbstractController
      * @param User $user
      * @param Access $access
      * @param string $action
-     * @return Access
-     * @throws StopActionException
+     *
+     * @return Access|ResponseInterface
      */
-    protected function processFormData(User $user, Access $access, string $action = 'list'): Access
+    protected function processFormData(User $user, Access $access, string $action = 'list'): Access|ResponseInterface
     {
         // set dlfDocument for new entries
         if (!$access->getDlfDocument() && $access->getRecordId() && $action === 'new') {
@@ -282,7 +305,9 @@ class AccessController extends AbstractController
 
         // check if validation failed
         if ($this->validateApproval($access, $user, $action) === false) {
-            $this->forward($action, null, null, ['user' => $user, 'access' => $access, 'error' => $access->getUid()]);
+            return (new ForwardResponse($action))
+                ->withControllerName($this->request->getControllerName())
+                ->withArguments(['user' => $user, 'access' => $access, 'error' => $access->getUid()]);
         }
 
         // set record unhidden - set start_time & end_time
@@ -314,7 +339,8 @@ class AccessController extends AbstractController
             $validate = false;
             $this->addFlashMessage(
                 LocalizationUtility::translate($this->settings['languageFile'] . ':access.error.endtime'),
-                '', AbstractMessage::ERROR
+                '',
+                ContextualFeedbackSeverity::ERROR
             );
         }
 
@@ -323,7 +349,8 @@ class AccessController extends AbstractController
             $validate = false;
             $this->addFlashMessage(
                 LocalizationUtility::translate($this->settings['languageFile'] . ':access.error.recordId.missing'),
-                '', AbstractMessage::ERROR
+                '',
+                ContextualFeedbackSeverity::ERROR
             );
         }
 
@@ -332,7 +359,8 @@ class AccessController extends AbstractController
             $validate = false;
             $this->addFlashMessage(
                 LocalizationUtility::translate($this->settings['languageFile'] . ':access.error.recordId.notFound'),
-                '', AbstractMessage::ERROR
+                '',
+                ContextualFeedbackSeverity::ERROR
             );
         }
 
@@ -349,7 +377,8 @@ class AccessController extends AbstractController
                     $validate = false;
                     $this->addFlashMessage(
                         LocalizationUtility::translate($this->settings['languageFile'] . ':access.error.dlfDocument.exists'),
-                        '', AbstractMessage::ERROR
+                        '',
+                        ContextualFeedbackSeverity::ERROR
                     );
                 }
             }
@@ -363,18 +392,20 @@ class AccessController extends AbstractController
     /**
      * @param Access $access
      * @param User $user
-     * @return void
+     * @return ResponseInterface
      */
-    public function rejectReasonAction(Access $access, User $user)
+    public function rejectReasonAction(Access $access, User $user): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-            throw  new StopActionException('Access denied');
+            $this->throwStatus(403, 'Forbidden');
         }
 
         $this->view->assignMultiple([
             'access' => $access,
             'user' => $user
         ]);
+
+        return $this->htmlResponse();
     }
 
     /**
@@ -384,15 +415,17 @@ class AccessController extends AbstractController
      *
      * @param Access $access
      * @param User $user
-     * @return void
-     * @throws StopActionException
+     *
+     * @return ResponseInterface
+     *
      * @throws IllegalObjectTypeException
      * @throws UnknownObjectException
+     * @throws PropagateResponseException
      */
-    public function rejectAction(Access $access, User $user)
+    public function rejectAction(Access $access, User $user): ResponseInterface
     {
         if ($this->isAdminAccessGranted() === false) {
-             return;
+            $this->throwStatus(403, 'Forbidden');
         }
 
         $access->setHidden(true);
@@ -416,16 +449,16 @@ class AccessController extends AbstractController
         $this->addFlashMessage(sprintf($message, $access->getDlfDocument()->getTitle()));
 
         // redirect to list view
-        $this->redirect('list', null, null, ['user' => $user]);
+        return $this->redirect('list', null, null, ['user' => $user]);
     }
 
 
     /**
      * Check if the current fe_user is allowed to do administration tasks
      *
-     * @return boolean
+     * @return bool
      */
-    protected function isAdminAccessGranted()
+    protected function isAdminAccessGranted(): bool
     {
         $isAdmin = false;
 

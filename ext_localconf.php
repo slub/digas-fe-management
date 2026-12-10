@@ -46,7 +46,7 @@ $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['femanager']['setCookieOnLogin'] = '1'
 
 // load additional pageTSconfig
 \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addPageTSConfig(
-    '<INCLUDE_TYPOSCRIPT: source="FILE:EXT:digas_fe_management/Configuration/PageTSconfig/setup.typoscript">'
+    "@import 'EXT:digas_fe_management/Configuration/PageTSconfig/setup.typoscript'"
 );
 
 // german language file for fe_change_pwd
@@ -78,10 +78,12 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['locallangXMLOverride']['EXT:femanager/Resour
     'DigasFeManagement',
     'Administration',
     [
-        \Slub\DigasFeManagement\Controller\AdministrationController::class => 'list,show,editUser,deactivateUser,updateUser'
+        \Slub\DigasFeManagement\Controller\AdministrationController::class => 'list,show,editUser,deactivateUser,updateUser',
+        \Slub\DigasFeManagement\Controller\InvitationController::class => 'new,create,edit,update,delete,status'
     ],
     [
-        \Slub\DigasFeManagement\Controller\AdministrationController::class => 'list,show,editUser,deactivateUser,updateUser'
+        \Slub\DigasFeManagement\Controller\AdministrationController::class => 'list,show,editUser,deactivateUser,updateUser',
+        \Slub\DigasFeManagement\Controller\InvitationController::class => 'new,create,edit,update,delete,status'
     ]
 );
 
@@ -102,10 +104,10 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['locallangXMLOverride']['EXT:femanager/Resour
     'DigasFeManagement',
     'Statistic',
     [
-        \Slub\DigasFeManagement\Controller\StatisticController::class => 'downloadLink,view,viewSingle,administration'
+        \Slub\DigasFeManagement\Controller\StatisticController::class => 'view,administration,viewSingle,downloadLink'
     ],
     [
-        \Slub\DigasFeManagement\Controller\StatisticController::class => 'downloadLink,view,viewSingle,administration'
+        \Slub\DigasFeManagement\Controller\StatisticController::class => 'view,administration,viewSingle,downloadLink'
     ]
 );
 

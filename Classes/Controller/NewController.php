@@ -25,10 +25,15 @@ namespace Slub\DigasFeManagement\Controller;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
+use In2code\Femanager\Domain\Validator\CaptchaValidator;
+use In2code\Femanager\Domain\Validator\PasswordValidator;
+use In2code\Femanager\Domain\Validator\ServersideValidator;
 use In2code\Femanager\Utility\LocalizationUtility;
 use Psr\Http\Message\ResponseInterface;
 use Slub\DigasFeManagement\Domain\Model\User;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Slub\DigasFeManagement\Utility\RequestUtility;
+use Slub\DigasFeManagement\Xclass\Extbase\Mvc\Controller\Argument;
+use TYPO3\CMS\Extbase\Annotation\Validate;
 
 /**
  * Class NewController
@@ -38,11 +43,11 @@ class NewController extends \In2code\Femanager\Controller\NewController
     /**
      * @return void
      */
-    public function initializeCreateAction()
+    public function initializeCreateAction(): void
     {
         if ($this->arguments->hasArgument('user')) {
             // Workaround to avoid php7 warnings of wrong type hint.
-            /** @var \Slub\DigasFeManagement\Xclass\Extbase\Mvc\Controller\Argument $user */
+            /** @var Argument $user */
             $user = $this->arguments['user'];
             $user->setDataType(User::class);
         }
@@ -56,7 +61,7 @@ class NewController extends \In2code\Femanager\Controller\NewController
     public function newAction(): ResponseInterface
     {
         //get kitodo ID if set
-        $kitodoParams = GeneralUtility::_GET('tx_dlf');
+        $kitodoParams = RequestUtility::getQueryParameter('tx_dlf');
         $this->view->assign('kitodoParams', $kitodoParams);
 
         $this->view->assign('currentUser', $this->user);
@@ -67,12 +72,13 @@ class NewController extends \In2code\Femanager\Controller\NewController
      * action create
      *
      * @param User|\In2code\Femanager\Domain\Model\User $user
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\ServersideValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\PasswordValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\CaptchaValidator", param="user")
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    public function createAction(\In2code\Femanager\Domain\Model\User $user)
+    #[Validate(['validator' => ServersideValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => PasswordValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => CaptchaValidator::class, 'param' => 'captcha'])]
+    public function createAction(\In2code\Femanager\Domain\Model\User $user, ?string $captcha = null): ResponseInterface
     {
 
         // change e-mail
@@ -94,23 +100,23 @@ class NewController extends \In2code\Femanager\Controller\NewController
             $user->setUsergroup($this->user->getUsergroup());
             // @phpstan-ignore-next-line
             $user->setOldAccount($this->user->getUid());
-            // @phpstan-ignore-next-line
             $user->setTxFemanagerConfirmedbyuser(false);
         }
 
-        parent::createAction($user);
+        return parent::createAction($user, $captcha);
     }
 
     /**
      * Send email to user for confirmation
      *
      * @param User|\In2code\Femanager\Domain\Model\User $user
-     * @return void
+     *
+     * @return ResponseInterface
      */
-    protected function createUserConfirmationRequest(\In2code\Femanager\Domain\Model\User $user)
+    protected function createUserConfirmationRequest(\In2code\Femanager\Domain\Model\User $user): ResponseInterface
     {
         $this->sendCreateUserConfirmationMail($user);
         $this->addFlashMessage(LocalizationUtility::translate($this->settings['new']['changeEmail'] ? 'emailChangedRequestWaitingForUserConfirm' : 'createRequestWaitingForUserConfirm', 'DigasFeManagement'));
-        $this->redirectByAction('new', 'requestRedirect');
+        return $this->redirectByAction('new', 'requestRedirect');
     }
 }

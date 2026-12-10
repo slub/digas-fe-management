@@ -29,6 +29,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 
 /**
  * Class DeleteDeactivatedAccountsCommand
@@ -39,16 +40,20 @@ class DeleteDeactivatedAccountsCommand extends DigasBaseCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
+     * @return void
      */
-    public function initialize(InputInterface $input, OutputInterface $output)
+    public function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
     }
 
     /**
      * Configure the command by defining the name, options and arguments
+     *
+     * @return void
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this->setDescription('[DiGA.Sax FE Management] Delete deactivated (disable=1) fe_users.')
             ->addArgument(
@@ -65,13 +70,17 @@ class DeleteDeactivatedAccountsCommand extends DigasBaseCommand
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
      * @return int
+     *
+     * @throws InvalidQueryException
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Initialize IO
-        parent::execute($input, $output);
+        if (parent::execute($input, $output) !== Command::SUCCESS) {
+            return Command::FAILURE;
+        }
 
         $timespan = $this->getTimespan($input);
         $deleteCounter = 0;

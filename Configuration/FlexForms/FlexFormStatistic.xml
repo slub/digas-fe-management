@@ -10,8 +10,7 @@
 				</TCEforms>
 				<type>array</type>
 				<el>
-					<!-- Also set allowed controller actions in \In2code\Femanager\Domain\Repository\PluginRepository::$scaString -->
-					<switchableControllerActions>
+					<settings.view>
 						<TCEforms>
 							<label>LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view</label>
 							<onChange>reload</onChange>
@@ -25,22 +24,22 @@
 									</numIndex>
                                     <numIndex index="1" type="array">
                                         <numIndex index="0">LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view.userStatistic</numIndex>
-                                        <numIndex index="1">Statistic->view;</numIndex>
+                                        <numIndex index="1">view</numIndex>
                                     </numIndex>
                                     <numIndex index="2" type="array">
                                         <numIndex index="0">LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view.adminStatistic</numIndex>
-                                        <numIndex index="1">Statistic->administration;</numIndex>
+                                        <numIndex index="1">administration</numIndex>
                                     </numIndex>
                                     <numIndex index="3" type="array">
                                         <numIndex index="0">LLL:EXT:digas_fe_management/Resources/Private/Language/locallang_db.xlf:flexform.main.view.userAdminStatistic</numIndex>
-                                        <numIndex index="1">Statistic->viewSingle;</numIndex>
+                                        <numIndex index="1">viewSingle</numIndex>
                                     </numIndex>
 								</items>
 								<maxitems>1</maxitems>
 								<size>1</size>
 							</config>
 						</TCEforms>
-					</switchableControllerActions>
+					</settings.view>
 				</el>
 			</ROOT>
 		</main>

@@ -26,6 +26,8 @@ namespace Slub\DigasFeManagement\Controller;
  ***************************************************************/
 
 use Slub\DigasFeManagement\Domain\Model\User;
+use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Extbase\Annotation\Validate;
 
 /**
  * Class EditController
@@ -35,7 +37,7 @@ class EditController extends \In2code\Femanager\Controller\EditController
     /**
      * @return void
      */
-    public function initializeUpdateAction()
+    public function initializeUpdateAction(): void
     {
         if ($this->arguments->hasArgument('user')) {
             // Workaround to avoid php7 warnings of wrong type hint.
@@ -49,22 +51,23 @@ class EditController extends \In2code\Femanager\Controller\EditController
      * action update
      *
      * @param User|\In2code\Femanager\Domain\Model\User $user
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\ServersideValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\PasswordValidator", param="user")
-     * @TYPO3\CMS\Extbase\Annotation\Validate("In2code\Femanager\Domain\Validator\CaptchaValidator", param="user")
-     * @return void
      */
-    public function updateAction(\In2code\Femanager\Domain\Model\User $user) {
-        parent::updateAction($user);
+    #[Validate(['validator' => \In2code\Femanager\Domain\Validator\ServersideValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => \In2code\Femanager\Domain\Validator\PasswordValidator::class, 'param' => 'user'])]
+    #[Validate(['validator' => \In2code\Femanager\Domain\Validator\CaptchaValidator::class, 'param' => 'captcha'])]
+    public function updateAction(\In2code\Femanager\Domain\Model\User $user, ?string $captcha = null): ResponseInterface
+    {
+        return parent::updateAction($user, $captcha);
     }
 
     /**
      * action disable
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function disableAction() {
+    public function disableAction(): ResponseInterface
+    {
         $this->view->assign('user', $this->user);
-        exit();
+        return $this->htmlResponse();
     }
 }

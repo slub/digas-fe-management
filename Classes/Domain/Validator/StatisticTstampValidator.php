@@ -33,7 +33,7 @@ class StatisticTstampValidator extends AbstractValidator
     /**
      * @param string $value
      */
-    protected function isValid($value)
+    protected function isValid($value): void
     {
         $format = 'Y-m-d';
         $date = DateTime::createFromFormat($format, $value);

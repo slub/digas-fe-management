@@ -28,11 +28,13 @@ namespace Slub\DigasFeManagement\Controller;
 use In2code\Femanager\Controller\AbstractController;
 use In2code\Femanager\Utility\StringUtility;
 use In2code\Femanager\Utility\HashUtility;
+use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Mvc\Exception\StopActionException;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
+use Slub\DigasFeManagement\Utility\RequestUtility;
 
 /**
  * Class ExtendController
@@ -42,10 +44,11 @@ class ExtendController extends AbstractController
     /**
      * action dialog
      *
-     * @return void
+     * @return ResponseInterface
+     *
      * @throws AspectNotFoundException
      */
-    public function dialogAction()
+    public function dialogAction(): ResponseInterface
     {
         //get kitodo parameters
         $kitodoParams = $this->getSafelyParameters('tx_dlf');
@@ -59,9 +62,11 @@ class ExtendController extends AbstractController
         //check if fe_user exists AND action is create --> redirect
         if ($user && $feManagerParams['action'] === 'create') {
             //remove all femanager flashMessages concerning profile create / login
-            $this->controllerContext->getFlashMessageQueue('extbase.flashmessages.tx_femanager_pi1')->getAllMessagesAndFlush();
+            GeneralUtility::makeInstance(FlashMessageService::class)
+                ->getMessageQueueByIdentifier('extbase.flashmessages.tx_femanager_pi1')
+                ->getAllMessagesAndFlush();
             //redirect
-            $this->redirectToKitodoView(['tx_dlf' => $kitodoParams]);
+            return $this->redirectToKitodoView(['tx_dlf' => $kitodoParams]);
         }
         elseif ($feManagerParams['action'] === 'create') {
             $this->view->assign('checkYes', true);
@@ -71,7 +76,7 @@ class ExtendController extends AbstractController
         // return empty string
         if ($user || $GLOBALS["TSFE"]->fe_user->getKey("ses", $this->settings['dialog']['cookieName'])) {
             $this->view->assign('hideDialog', true);
-            return;
+            return $this->htmlResponse();
         }
 
         //get request arguments
@@ -81,19 +86,22 @@ class ExtendController extends AbstractController
         if (isset($arguments['setCookie'])) {
             //set cookie for private user
             $GLOBALS["TSFE"]->fe_user->setKey("ses", $this->settings['dialog']['cookieName'], true);
-            $this->redirectToKitodoView(['tx_dlf' => $kitodoParams]);
+            return $this->redirectToKitodoView(['tx_dlf' => $kitodoParams]);
         }
 
         //add assets
         $this->addAssets();
         $this->view->assign('kitodoParams', $kitodoParams);
+
+        return $this->htmlResponse();
     }
 
     /**
      * @param array $parameters
-     * @throws StopActionException
+     *
+     * @return ResponseInterface
      */
-    protected function redirectToKitodoView(array $parameters)
+    protected function redirectToKitodoView(array $parameters): ResponseInterface
     {
         //build redirect uri
         $uriBuilder = $this->uriBuilder;
@@ -103,7 +111,7 @@ class ExtendController extends AbstractController
             ->setArguments($parameters)
             ->build();
         //redirect
-        $this->redirectToURI($uri);
+        return $this->redirectToUri($uri);
     }
 
     /**
@@ -111,7 +119,7 @@ class ExtendController extends AbstractController
      *
      * @return void
      */
-    protected function addAssets()
+    protected function addAssets(): void
     {
         //initialize PageRenderer
         $pageRenderer = GeneralUtility::makeInstance(PageRenderer::class);
@@ -136,9 +144,9 @@ class ExtendController extends AbstractController
     /**
      * action disable
      *
-     * @return void
+     * @return ResponseInterface
      */
-    public function disableAction()
+    public function disableAction(): ResponseInterface
     {
 
         if ($this->user !== NULL && $this->user->getUid()) {
@@ -168,7 +176,7 @@ class ExtendController extends AbstractController
                 // second disable the account
                 $this->user->setDisable(true);
                 // @phpstan-ignore-next-line
-                $this->user->setInactivemessageTstamp(time());
+                $this->user->setInactivemessageTstamp(new \DateTime());
                 $this->userRepository->update($this->user);
                 $this->persistenceManager->persistAll();
 
@@ -176,9 +184,11 @@ class ExtendController extends AbstractController
                 $uri = $uriBuilder
                     ->setTargetPageUid($this->settings['pids']['rootPage'])
                     ->build();
-                $this->redirectToUri($uri, null, 404);
+                return $this->redirectToUri($uri, null, 404);
             }
         }
+
+        return $this->htmlResponse();
     }
 
     /**
@@ -190,7 +200,7 @@ class ExtendController extends AbstractController
      */
     private function getSafelyParameters(string $parameterName): array
     {
-        $parameters = GeneralUtility::_GET($parameterName);
+        $parameters = RequestUtility::getQueryParameter($parameterName);
         return is_array($parameters) ? $parameters : [];
     }
 }

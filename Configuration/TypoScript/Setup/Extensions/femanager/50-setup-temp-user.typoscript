@@ -126,11 +126,6 @@
         action = dialog
         controller = Extend
 
-        switchableControllerActions {
-            Extend {
-                1 = dialog
-            }
-        }
         view < plugin.tx_digasfemanagement.view
         persistence < plugin.tx_digasfemanagement.persistence
         settings < plugin.tx_digasfemanagement.settings

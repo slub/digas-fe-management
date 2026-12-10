@@ -25,15 +25,16 @@ namespace Slub\DigasFeManagement\Domain\Repository;
  *  This copyright notice MUST APPEAR in all copies of the script!
  ***************************************************************/
 
-use Slub\SlubWebDigas\Domain\Model\KitodoDocument;
-use TYPO3\CMS\Core\Database\Connection;
+use Doctrine\DBAL\ArrayParameterType;
+use Kitodo\Dlf\Domain\Model\Document;
+use Kitodo\Dlf\Domain\Repository\DocumentRepository;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use \TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Object\ObjectManager;
 use TYPO3\CMS\Extbase\Persistence\Generic\Mapper\DataMapper;
-use TYPO3\CMS\Extbase\Persistence\Repository;
-
-class KitodoDocumentRepository extends Repository
+/**
+ * DiGA.Sax Kitodo Document repository
+ */
+class KitodoDocumentRepository extends DocumentRepository
 {
     /**
      * @var string
@@ -52,12 +53,12 @@ class KitodoDocumentRepository extends Repository
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionForTable($this->tableName)->createQueryBuilder();
         $documents = $queryBuilder->select('*')
             ->where(
-                $queryBuilder->expr()->in('record_id', $queryBuilder->createNamedParameter($documentIds, Connection::PARAM_STR_ARRAY)),
+                $queryBuilder->expr()->in('record_id', $queryBuilder->createNamedParameter($documentIds, ArrayParameterType::STRING)),
                 $queryBuilder->expr()->eq('restrictions', $queryBuilder->createNamedParameter('ja'))
             )
             ->from($this->tableName)
-            ->execute()
-            ->fetchAll();
+            ->executeQuery()
+            ->fetchAllAssociative();
 
         return $this->dataMapQueryResult($documents);
     }
@@ -67,13 +68,11 @@ class KitodoDocumentRepository extends Repository
      *
      * @param array $rows
      *
-     * @return KitodoDocument[]
+     * @return array
      */
     protected function dataMapQueryResult(array $rows): array
     {
-        /** @var DataMapper $dataMapper */
-        $dataMapper = GeneralUtility::makeInstance(ObjectManager::class)->get(DataMapper::class);
-
-        return $dataMapper->map(KitodoDocument::class, $rows);
+        $dataMapper = GeneralUtility::makeInstance(DataMapper::class);
+        return $dataMapper->map(Document::class, $rows);
     }
 }

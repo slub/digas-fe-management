@@ -45,22 +45,30 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
 class ExplodeNLViewHelper extends AbstractViewHelper
 {
     /**
-     * Initialize arguments
+     * Initialize arguments.
+     * @see AbstractViewHelper::initializeArguments()
+     *
+     * @access public
+     *
+     * @return void
      */
-    public function initializeArguments()
+    public function initializeArguments(): void
     {
+        parent::initializeArguments();
         $this->registerArgument('string', 'string', 'String with linebreaks to explode', true);
         $this->registerArgument('implode', 'string', 'String with linebreaks to explode', false);
     }
 
     /**
-     * @param array $arguments
-     * @param \Closure $renderChildrenClosure
-     * @param RenderingContextInterface $renderingContext
-     * @return array exploded string
+     * Render results.
+     * @see AbstractViewHelper::render()
+     *
+     * @access public
+     *
+     * @return string[] exploded string
      */
-    public static function renderStatic(array $arguments, \Closure $renderChildrenClosure, RenderingContextInterface $renderingContext)
+    public function render(): array
     {
-        return explode("\r\n", $arguments['string']);
+        return explode("\r\n", $this->arguments['string']);
     }
 }

@@ -2,6 +2,8 @@
 
 namespace Slub\DigasFeManagement\Domain\Model;
 
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -28,42 +30,42 @@ namespace Slub\DigasFeManagement\Domain\Model;
 /**
  * Class Log
  */
-class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
+class Search extends AbstractEntity
 {
     /**
      * title
      *
      * @var string
      */
-    protected $title = '';
+    protected string $title = '';
 
     /**
      * searchParams
      *
      * @var string
      */
-    protected $searchParams;
+    protected string $searchParams;
 
     /**
      * feUser
      *
      * @var int
      */
-    protected $feUser;
+    protected int $feUser;
 
     /**
      * crdate
      *
      * @var int
      */
-    protected $crdate;
+    protected int $crdate;
 
     /**
      * Returns the crdate
      *
      * @return int $crdate
      */
-    public function getCrdate()
+    public function getCrdate(): int
     {
         return $this->crdate;
     }
@@ -72,9 +74,10 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the crdate
      *
      * @param int $crdate
+     *
      * @return void
      */
-    public function setCrdate($crdate)
+    public function setCrdate(int $crdate): void
     {
         $this->crdate = $crdate;
     }
@@ -84,7 +87,7 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return string $title
      */
-    public function getTitle()
+    public function getTitle(): string
     {
         return $this->title;
     }
@@ -93,9 +96,10 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the title
      *
      * @param string $title
+     *
      * @return void
      */
-    public function setTitle($title)
+    public function setTitle(string $title): void
     {
         $this->title = $title;
     }
@@ -105,7 +109,7 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return array $searchParams
      */
-    public function getSearchParams()
+    public function getSearchParams(): array
     {
         return json_decode($this->searchParams);
     }
@@ -114,9 +118,10 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the searchParams
      *
      * @param array $searchParams
+     *
      * @return void
      */
-    public function setSearchParams($searchParams)
+    public function setSearchParams(array $searchParams): void
     {
         $this->searchParams = json_encode($searchParams);
     }
@@ -126,7 +131,7 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      *
      * @return int $feUser
      */
-    public function getFeUser()
+    public function getFeUser(): int
     {
         return $this->feUser;
     }
@@ -135,9 +140,10 @@ class Search extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
      * Sets the feUser
      *
      * @param int $feUser
+     *
      * @return void
      */
-    public function setFeUser($feUser)
+    public function setFeUser(int $feUser): void
     {
         $this->feUser = $feUser;
     }

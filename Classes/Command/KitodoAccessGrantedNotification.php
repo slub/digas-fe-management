@@ -32,6 +32,8 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Mail\MailMessage;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException;
+use TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility as ExtbaseLocalizationUtility;
 
 /**
@@ -42,16 +44,20 @@ class KitodoAccessGrantedNotification extends DigasBaseCommand
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
+     * @return void
      */
-    public function initialize(InputInterface $input, OutputInterface $output)
+    public function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
     }
 
     /**
      * Configure the command by defining the name, options and arguments
+     *
+     * @return void
      */
-    protected function configure()
+    protected function configure(): void
     {
         $this->setDescription('[DiGA.Sax FE Management] Notify fe_users about access granted for kitodo documents.')
             ->setHelp(
@@ -64,13 +70,18 @@ class KitodoAccessGrantedNotification extends DigasBaseCommand
      *
      * @param InputInterface $input
      * @param OutputInterface $output
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException
+     *
+     * @throws IllegalObjectTypeException
+     * @throws UnknownObjectException
+     *
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // Initialize IO
-        parent::execute($input, $output);
+        if (parent::execute($input, $output) !== Command::SUCCESS) {
+            return Command::FAILURE;
+        }
 
         $this->io->text('Get fe_users with document requests.');
         // get fe users with requests for access loop
@@ -109,10 +120,13 @@ class KitodoAccessGrantedNotification extends DigasBaseCommand
      *
      * @param Access $accessEntry
      * @param int $notificationTimestamp
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException
+     *
+     * @return void
+     *
+     * @throws IllegalObjectTypeException
+     * @throws UnknownObjectException
      */
-    protected function updateAccessEntry(Access $accessEntry, int $notificationTimestamp)
+    protected function updateAccessEntry(Access $accessEntry, int $notificationTimestamp): void
     {
         // update access entry with notification time
         $accessEntry->setAccessGrantedNotification($notificationTimestamp);
@@ -125,8 +139,10 @@ class KitodoAccessGrantedNotification extends DigasBaseCommand
      *
      * @param User $feUser
      * @param array $documentsList
+     *
+     * @return void
      */
-    protected function sendNotificationEmail(User $feUser, array $documentsList)
+    protected function sendNotificationEmail(User $feUser, array $documentsList): void
     {
         $this->initUserLocal($feUser);
         $languageKey = $this->getLanguageKeyByUser($feUser);

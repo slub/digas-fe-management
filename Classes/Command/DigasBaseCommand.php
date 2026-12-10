@@ -104,8 +104,10 @@ class DigasBaseCommand extends Command
     /**
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
+     * @return void
      */
-    public function initialize(InputInterface $input, OutputInterface $output)
+    public function initialize(InputInterface $input, OutputInterface $output): void
     {
         parent::initialize($input, $output);
 
@@ -127,9 +129,10 @@ class DigasBaseCommand extends Command
      *
      * @param InputInterface $input
      * @param OutputInterface $output
+     *
      * @return int
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->io = new SymfonyStyle($input, $output);
         $this->io->title($this->getDescription());
@@ -165,7 +168,8 @@ class DigasBaseCommand extends Command
     /**
      * Loop and delete through feUsers array
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\User[] $feUsers
+     * @param User[] $feUsers
+     *
      * @return int|bool
      */
     protected function deleteFeUsers($feUsers)
@@ -187,12 +191,13 @@ class DigasBaseCommand extends Command
     /**
      * Init user locale to send emails in users selected language
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\User $feUser
+     * @param User $feUser
+     *
      * @return void
      */
-    protected function initUserLocal(\Slub\DigasFeManagement\Domain\Model\User $feUser)
+    protected function initUserLocal(User $feUser): void
     {
-        // hack to send english texts to user only if user registered on english page (sys_language_uid==1)
+        // hack to send English texts to user only if user registered on English page (sys_language_uid==1)
         switch ($feUser->getLocale()) {
             case '1':
                 setlocale(LC_ALL, 'en_US.utf8');
@@ -209,10 +214,11 @@ class DigasBaseCommand extends Command
     /**
      * Resolve TYPO3 language key by stored FE user locale.
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\User $feUser
+     * @param User $feUser
+     *
      * @return string
      */
-    protected function getLanguageKeyByUser(\Slub\DigasFeManagement\Domain\Model\User $feUser): string
+    protected function getLanguageKeyByUser(User $feUser): string
     {
         return (string)$feUser->getLocale() === '1' ? 'en' : 'de';
     }
@@ -222,10 +228,10 @@ class DigasBaseCommand extends Command
      *
      * @param User $feUser
      * @param Access[] $userDocumentEntries
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\IllegalObjectTypeException
-     * @throws \TYPO3\CMS\Extbase\Persistence\Exception\UnknownObjectException
+     *
+     * @return void
      */
-    protected function notifyUser(User $feUser, array $userDocumentEntries)
+    protected function notifyUser(User $feUser, array $userDocumentEntries): void
     {
         // get fe_user data
         if (!empty($userDocumentEntries)) {
@@ -260,9 +266,10 @@ class DigasBaseCommand extends Command
      * @param array $documentsList List of kitodo documents
      * @param string $emailTemplate Path to email template
      * @param string $emailType Email type (html or text)
+     *
      * @return string
      */
-    protected function generateNotificationEmail(array $documentsList, string $emailTemplate, string $emailType = 'text', string $languageKey = 'de')
+    protected function generateNotificationEmail(array $documentsList, string $emailTemplate, string $emailType = 'text', string $languageKey = 'de'): string
     {
         // generate email template by given emailType
         $htmlView = GeneralUtility::makeInstance(StandaloneView::class);

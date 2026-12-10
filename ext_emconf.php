@@ -19,12 +19,13 @@ $EM_CONF[$_EXTKEY] = [
     'uploadfolder' => '0',
     'createDirs' => '',
     'clearCacheOnLoad' => 0,
-    'version' => '4.1.3',
+    'version' => '5.0.0',
     'constraints' => [
         'depends' => [
-            'typo3' => '10.4.0-11.5.99',
-            'femanager' => '7.5.5-7.99.99',
-            'fe_change_pwd' => '3.1.0-3.99.99'
+            'php' => '8.2.0-8.4.99',
+            'typo3' => '12.4.0-13.4.99',
+            'femanager' => '8.0.0-13.99.99',
+            'fe_change_pwd' => '4.0.0-5.99.99'
         ],
         'conflicts' => [
         ],

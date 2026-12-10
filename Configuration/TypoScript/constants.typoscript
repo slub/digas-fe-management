@@ -1,4 +1,4 @@
-<INCLUDE_TYPOSCRIPT: source="DIR:EXT:digas_fe_management/Configuration/TypoScript/Constants/Extensions/">
+@import 'EXT:digas_fe_management/Configuration/TypoScript/Constants/Extensions/*.typoscript'
 
 femanager {
     pids {

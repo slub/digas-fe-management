@@ -2,6 +2,9 @@
 
 namespace Slub\DigasFeManagement\Domain\Model;
 
+use TYPO3\CMS\Extbase\Annotation\ORM\Cascade;
+use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
+
 /***************************************************************
  *  Copyright notice
  *
@@ -37,87 +40,87 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @var string
      */
-    protected $companyType;
+    protected string $companyType;
 
     /**
      * @var int
      */
-    protected $deleted;
+    protected int $deleted;
 
     /**
      * @var \DateTime|null
      */
-    protected $inactivemessageTstamp;
+    protected ?\DateTime $inactivemessageTstamp;
 
     /**
      * Locale setting (sys_language_uid)
      *
      * @var int
      */
-    protected $locale;
+    protected int $locale;
 
     /**
      * pwChangedOnConfirmation
      *
      * @var bool
      */
-    protected $pwChangedOnConfirmation;
+    protected bool $pwChangedOnConfirmation;
 
     /**
      * mustChangePassword
      *
      * @var bool
      */
-    protected $mustChangePassword;
+    protected bool $mustChangePassword;
 
     /**
      * hidden
      *
      * @var bool
      */
-    protected $hidden;
+    protected bool $hidden;
 
     /**
      * oldAccount
      *
      * @var int
      */
-    protected $oldAccount;
+    protected int $oldAccount;
 
     /**
      * tempUserOrderingParty
      *
      * @var string
      */
-    protected $tempUserOrderingParty;
+    protected string $tempUserOrderingParty;
 
     /**
      * tempUserAreaLocation
      *
      * @var string
      */
-    protected $tempUserAreaLocation;
+    protected string $tempUserAreaLocation;
 
     /**
      * tempUserPurpose
      *
      * @var string
      */
-    protected $tempUserPurpose;
+    protected string $tempUserPurpose;
 
     /**
      * district
      *
      * @var string
      */
-    protected $district;
+    protected string $district;
 
     /**
      * Returns the companyType
      *
      * @return string $companyType
      */
-    public function getCompanyType()
+    public function getCompanyType(): string
     {
         return $this->companyType;
     }
@@ -126,9 +129,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the companyType
      *
      * @param string $companyType
+     *
      * @return void
      */
-    public function setCompanyType($companyType)
+    public function setCompanyType(string $companyType): void
     {
         $this->companyType = $companyType;
     }
@@ -138,7 +142,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return \DateTime|null
      */
-    public function getInactivemessageTstamp()
+    public function getInactivemessageTstamp(): ?\DateTime
     {
         return $this->inactivemessageTstamp;
     }
@@ -149,7 +153,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      * @param \DateTime|null $inactivemessageTstamp
      * @return void
      */
-    public function setInactivemessageTstamp($inactivemessageTstamp)
+    public function setInactivemessageTstamp(?\DateTime $inactivemessageTstamp): void
     {
         $this->inactivemessageTstamp = $inactivemessageTstamp;
     }
@@ -159,7 +163,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return int $locale
      */
-    public function getLocale()
+    public function getLocale(): int
     {
         return $this->locale;
     }
@@ -168,9 +172,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the locale
      *
      * @param int $locale
+     *
      * @return void
      */
-    public function setLocale($locale)
+    public function setLocale(int $locale): void
     {
         $this->locale = $locale;
     }
@@ -180,7 +185,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return bool $mustChangePassword
      */
-    public function getMustChangePassword()
+    public function getMustChangePassword(): bool
     {
         return $this->mustChangePassword;
     }
@@ -189,9 +194,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the mustChangePassword
      *
      * @param bool $mustChangePassword
+     *
      * @return void
      */
-    public function setMustChangePassword($mustChangePassword)
+    public function setMustChangePassword(bool $mustChangePassword): void
     {
         $this->mustChangePassword = $mustChangePassword;
     }
@@ -201,7 +207,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return bool $hidden
      */
-    public function getHidden()
+    public function getHidden(): bool
     {
         return $this->hidden;
     }
@@ -210,9 +216,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the companyType
      *
      * @param bool $hidden
+     *
      * @return void
      */
-    public function setHidden($hidden)
+    public function setHidden(bool $hidden): void
     {
         $this->hidden = $hidden;
     }
@@ -222,7 +229,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return int
      */
-    public function getDeleted()
+    public function getDeleted(): int
     {
         return $this->deleted;
     }
@@ -231,9 +238,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the deleted flag
      *
      * @param int $deleted
+     *
      * @return void
      */
-    public function setDeleted($deleted)
+    public function setDeleted(int $deleted): void
     {
         $this->deleted = $deleted;
     }
@@ -242,9 +250,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the isOnline
      *
      * @param bool $isOnline
+     *
      * @return void
      */
-    public function setIsOnline($isOnline)
+    public function setIsOnline(bool $isOnline): void
     {
         $this->isOnline = $isOnline;
     }
@@ -254,7 +263,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return int $oldAccount
      */
-    public function getOldAccount()
+    public function getOldAccount(): int
     {
         return $this->oldAccount;
     }
@@ -265,7 +274,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      * @param int $oldAccount
      * @return void
      */
-    public function setOldAccount($oldAccount)
+    public function setOldAccount(int $oldAccount): void
     {
         $this->oldAccount = $oldAccount;
     }
@@ -273,18 +282,18 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * savedSearches
      *
-     * @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Search>
-     * @TYPO3\CMS\Extbase\Annotation\ORM\Cascade("remove")
+     * @var ObjectStorage<Search>
      */
+    #[Cascade(['value' => 'remove'])]
     protected $savedSearches;
 
 
     /**
      * kitodoDocumentAccess
      *
-     * @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Access>
-     * @TYPO3\CMS\Extbase\Annotation\ORM\Cascade("remove")
+     * @var ObjectStorage<Access>
      */
+    #[Cascade(['value' => 'remove'])]
     protected $kitodoDocumentAccess;
 
     /**
@@ -292,6 +301,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      */
     public function __construct()
     {
+        parent::__construct();
 
         //Do not remove the next line: It would break the functionality
         $this->initStorageObjects();
@@ -307,17 +317,17 @@ class User extends \In2code\Femanager\Domain\Model\User
      */
     protected function initStorageObjects()
     {
-        $this->savedSearches = new \TYPO3\CMS\Extbase\Persistence\ObjectStorage();
-        $this->kitodoDocumentAccess = new \TYPO3\CMS\Extbase\Persistence\ObjectStorage();
+        $this->savedSearches = new ObjectStorage();
+        $this->kitodoDocumentAccess = new ObjectStorage();
     }
 
     /**
      * Adds a savedSearch
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\Search $savedSearch
+     * @param Search $savedSearch
      * @return void
      */
-    public function addSavedSearch(\Slub\DigasFeManagement\Domain\Model\Search $savedSearch)
+    public function addSavedSearch(Search $savedSearch)
     {
         $this->savedSearches->attach($savedSearch);
     }
@@ -325,10 +335,10 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Removes a savedSearch
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\Search $savedSearchToRemove The savedSearch to be removed
+     * @param Search $savedSearchToRemove The savedSearch to be removed
      * @return void
      */
-    public function removeSavedSearch(\Slub\DigasFeManagement\Domain\Model\Search $savedSearchToRemove)
+    public function removeSavedSearch(Search $savedSearchToRemove)
     {
         $this->savedSearches->detach($savedSearchToRemove);
     }
@@ -336,7 +346,7 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Returns the savedSearches
      *
-     * @return \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Search> $savedSearches
+     * @return ObjectStorage<Search> $savedSearches
      */
     public function getSavedSearches()
     {
@@ -346,10 +356,10 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Sets the savedSearches
      *
-     * @param \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Search> $savedSearches
+     * @param ObjectStorage<Search> $savedSearches
      * @return void
      */
-    public function setSavedSearches(\TYPO3\CMS\Extbase\Persistence\ObjectStorage $savedSearches)
+    public function setSavedSearches(ObjectStorage $savedSearches)
     {
         $this->savedSearches = $savedSearches;
     }
@@ -359,7 +369,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return string
      */
-    public function getFullName()
+    public function getFullName(): string
     {
         return $this->firstName . ' ' . $this->lastName;
     }
@@ -368,9 +378,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the pwChangedOnConfirmation
      *
      * @param bool $pwChangedOnConfirmation
+     *
      * @return void
      */
-    public function setPwChangedOnConfirmation(bool $pwChangedOnConfirmation)
+    public function setPwChangedOnConfirmation(bool $pwChangedOnConfirmation): void
     {
         $this->pwChangedOnConfirmation = $pwChangedOnConfirmation;
     }
@@ -380,7 +391,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return bool $pwChangedOnConfirmation
      */
-    public function getPwChangedOnConfirmation()
+    public function getPwChangedOnConfirmation(): bool
     {
         return $this->pwChangedOnConfirmation;
     }
@@ -390,7 +401,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return string $tempUserOrderingParty
      */
-    public function getTempUserOrderingParty()
+    public function getTempUserOrderingParty(): string
     {
         return $this->tempUserOrderingParty;
     }
@@ -399,9 +410,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the tempUserOrderingParty
      *
      * @param string $tempUserOrderingParty
+     *
      * @return void
      */
-    public function setTempUserOrderingParty($tempUserOrderingParty)
+    public function setTempUserOrderingParty(string $tempUserOrderingParty): void
     {
         $this->tempUserOrderingParty = $tempUserOrderingParty;
     }
@@ -411,7 +423,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return string $tempUserAreaLocation
      */
-    public function getTempUserAreaLocation()
+    public function getTempUserAreaLocation(): string
     {
         return $this->tempUserAreaLocation;
     }
@@ -420,9 +432,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the tempUserAreaLocation
      *
      * @param string $tempUserAreaLocation
+     *
      * @return void
      */
-    public function setTempUserAreaLocation($tempUserAreaLocation)
+    public function setTempUserAreaLocation(string $tempUserAreaLocation): void
     {
         $this->tempUserAreaLocation = $tempUserAreaLocation;
     }
@@ -432,7 +445,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return string $tempUserPurpose
      */
-    public function getTempUserPurpose()
+    public function getTempUserPurpose(): string
     {
         return $this->tempUserPurpose;
     }
@@ -441,9 +454,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the tempUserPurpose
      *
      * @param string $tempUserPurpose
+     *
      * @return void
      */
-    public function setTempUserPurpose($tempUserPurpose)
+    public function setTempUserPurpose(string $tempUserPurpose): void
     {
         $this->tempUserPurpose = $tempUserPurpose;
     }
@@ -451,10 +465,11 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Adds a kitodoDocumentAccess
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\Access $kitodoDocumentAccess
+     * @param Access $kitodoDocumentAccess
+     *
      * @return void
      */
-    public function addKitodoDocumentAccess(\Slub\DigasFeManagement\Domain\Model\Access $kitodoDocumentAccess)
+    public function addKitodoDocumentAccess(Access $kitodoDocumentAccess): void
     {
         $this->kitodoDocumentAccess->attach($kitodoDocumentAccess);
     }
@@ -462,10 +477,11 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Removes a kitodoDocumentAccess
      *
-     * @param \Slub\DigasFeManagement\Domain\Model\Access $kitodoDocumentAccessSearchToRemove The savedSearch to be removed
+     * @param Access $kitodoDocumentAccessSearchToRemove The savedSearch to be removed
+     *
      * @return void
      */
-    public function removeKitodoDocumentAccess(\Slub\DigasFeManagement\Domain\Model\Access $kitodoDocumentAccessSearchToRemove)
+    public function removeKitodoDocumentAccess(Access $kitodoDocumentAccessSearchToRemove): void
     {
         $this->kitodoDocumentAccess->detach($kitodoDocumentAccessSearchToRemove);
     }
@@ -473,7 +489,7 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Returns the kitodoDocumentAccess
      *
-     * @return \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Access> $kitodoDocumentAccess
+     * @return ObjectStorage<Access> $kitodoDocumentAccess
      */
     public function getKitodoDocumentAccess()
     {
@@ -483,10 +499,10 @@ class User extends \In2code\Femanager\Domain\Model\User
     /**
      * Sets the kitodoDocumentAccess
      *
-     * @param \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Slub\DigasFeManagement\Domain\Model\Access> $kitodoDocumentAccess
+     * @param ObjectStorage<Access> $kitodoDocumentAccess
      * @return void
      */
-    public function setKitodoDocumentAccess(\TYPO3\CMS\Extbase\Persistence\ObjectStorage $kitodoDocumentAccess)
+    public function setKitodoDocumentAccess(ObjectStorage $kitodoDocumentAccess)
     {
         $this->kitodoDocumentAccess = $kitodoDocumentAccess;
     }
@@ -496,7 +512,7 @@ class User extends \In2code\Femanager\Domain\Model\User
      *
      * @return string $district
      */
-    public function getDistrict()
+    public function getDistrict(): string
     {
         return $this->district;
     }
@@ -505,9 +521,10 @@ class User extends \In2code\Femanager\Domain\Model\User
      * Sets the district
      *
      * @param string $district
+     *
      * @return void
      */
-    public function setDistrict($district)
+    public function setDistrict(string $district): void
     {
         $this->district = $district;
     }
