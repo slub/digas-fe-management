@@ -238,7 +238,8 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      */
     protected function generateHtmlEmail(string $languageKey): string
     {
-        return $this->generateEmail('html', $languageKey);
+        $template = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Html/RemindUnusedAccounts.html');
+        return $this->generateEmail('html', $languageKey, $template);
     }
 
     /**
@@ -251,12 +252,12 @@ class RemindUnusedAccountsCommand extends DigasBaseCommand
      */
     protected function generateTextEmail(string $languageKey): string
     {
-        return $this->generateEmail('text', $languageKey);
+        $template = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Text/RemindUnusedAccounts.html');
+        return $this->generateEmail('text', $languageKey, $template);
     }
 
-    private function generateEmail(string $format, string $languageKey): string
+    private function generateEmail(string $format, string $languageKey, string $template): string
     {
-        $template = GeneralUtility::getFileAbsFileName('EXT:digas_fe_management/Resources/Private/Templates/Email/Html/RemindUnusedAccounts.html');
         $view = GeneralUtility::makeInstance(StandaloneView::class);
         $view->setFormat($format);
         $view->setTemplatePathAndFilename($template);
